@@ -4,3 +4,5 @@ dist
 server/data
 server/uploads
 server/.env
+server/.env.production
+invitation-deploy.zip
