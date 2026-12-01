@@ -1,0 +1,16 @@
+{
+  "name": "event-ceremony",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install && npm --prefix qa install",
+    "dev": "concurrently -n server,client -c yellow,cyan \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix client run build",
+    "start": "NODE_ENV=production npm --prefix server start",
+    "typecheck": "npm --prefix server run typecheck && cd client && npx tsc -b",
+    "test": "bash qa/run.sh"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5"
+  }
+}

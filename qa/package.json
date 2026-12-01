@@ -1,0 +1,15 @@
+{
+  "name": "event-ceremony-qa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "e2e": "node e2e.mjs",
+    "security": "node security.mjs",
+    "mobile": "node mobile.mjs",
+    "content": "node content.mjs",
+    "test": "bash run.sh"
+  },
+  "dependencies": {
+    "playwright-core": "^1.65.1"
+  }
+}
