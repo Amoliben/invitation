@@ -97,7 +97,7 @@ registerRouter.get("/register/check-slug", handle(async (req, res) => {
 }));
 
 // ---- Initiate Chapa payment ----
-registerRouter.post("/api/:slug/pay/init", handle(async (req, res) => {
+registerRouter.post("/:slug/pay/init", handle(async (req, res) => {
   const { slug } = req.params;
   const wedding = await one<{ id: number; owner_email: string; owner_name: string; owner_phone: string; sub_status: string }>(
     "SELECT id, owner_email, owner_name, owner_phone, sub_status FROM weddings WHERE slug = $1",
@@ -109,8 +109,6 @@ registerRouter.post("/api/:slug/pay/init", handle(async (req, res) => {
   const txRef = `inv-${slug}-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
   const callbackUrl = `${config.publicUrl || `${req.protocol}://${req.get("host")}`}/api/pay/webhook`;
   const returnUrl   = `${config.publicUrl || `${req.protocol}://${req.get("host")}`}/${slug}/admin`;
-
-  // Create pending transaction
   await exec(
     "INSERT INTO chapa_transactions (wedding_id, tx_ref, amount, currency) VALUES ($1, $2, $3, $4)",
     [wedding.id, txRef, config.subscriptionAmount, config.subscriptionCurrency],
@@ -149,7 +147,7 @@ registerRouter.post("/api/:slug/pay/init", handle(async (req, res) => {
 }));
 
 // ---- Payment status check ----
-registerRouter.get("/api/:slug/pay/status", handle(async (req, res) => {
+registerRouter.get("/:slug/pay/status", handle(async (req, res) => {
   const { slug } = req.params;
   const wedding = await one<{ sub_status: string }>("SELECT sub_status FROM weddings WHERE slug = $1", [slug]);
   if (!wedding) throw new HttpError(404, "Not found.");
@@ -157,7 +155,7 @@ registerRouter.get("/api/:slug/pay/status", handle(async (req, res) => {
 }));
 
 // ---- Chapa webhook ----
-registerRouter.post("/api/pay/webhook", handle(async (req, res) => {
+registerRouter.post("/pay/webhook", handle(async (req, res) => {
   const txRef = req.body?.tx_ref as string;
   if (!txRef) { res.status(400).end(); return; }
 
