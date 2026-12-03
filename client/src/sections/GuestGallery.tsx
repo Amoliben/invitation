@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useParams } from "react-router-dom";
 import type { GuestUpload } from "../../../shared/content.ts";
 import { ids } from "../config/nav";
 import { downloadFile, publicApi, safeHref } from "../lib/api";
@@ -13,6 +14,7 @@ type PublicUpload = Omit<GuestUpload, "status">;
 
 function UploadForm() {
   const { t } = usePrefs();
+  const { slug = "" } = useParams<{ slug: string }>();
   const [files, setFiles] = useState<File[]>([]);
   const [sender, setSender] = useState("");
   const [progress, setProgress] = useState<number | null>(null);
@@ -25,7 +27,7 @@ function UploadForm() {
     setMessage(null);
     setProgress(0);
     try {
-      const r = await publicApi.uploadGuest(files, sender, setProgress);
+      const r = await publicApi.uploadGuest(slug, files, sender, setProgress);
       setMessage({ ok: true, text: t(r.pending ? "Thank you! Your photos will appear after the couple approves them." : "Thank you! Your photos were uploaded.") });
       setFiles([]);
       if (input.current) input.current.value = "";
@@ -73,6 +75,7 @@ function UploadForm() {
 export function GuestGallery() {
   const c = useContent();
   const { t } = usePrefs();
+  const { slug = "" } = useParams<{ slug: string }>();
   const [open, setOpen] = useState(false);
   const [uploads, setUploads] = useState<PublicUpload[]>([]);
   const [loading, setLoading] = useState(false);
@@ -86,12 +89,12 @@ export function GuestGallery() {
     setLoading(true);
     setError(false);
     publicApi
-      .guestUploads(ctrl.signal)
+      .guestUploads(slug, ctrl.signal)
       .then(setUploads)
       .catch((e) => e.name !== "AbortError" && setError(true))
       .finally(() => !ctrl.signal.aborted && setLoading(false));
     return () => ctrl.abort();
-  }, [open]);
+  }, [open, slug]);
 
   const msg = "py-12 text-center text-sm text-muted-foreground";
 

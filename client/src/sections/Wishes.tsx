@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 import { ids } from "../config/nav";
 import type { PublicWish as Wish } from "../../../shared/content.ts";
 import { publicApi } from "../lib/api";
@@ -25,6 +26,7 @@ function WishCard({ name, text }: { name: string; text: string }) {
 
 export function Wishes() {
   const { t } = usePrefs();
+  const { slug = "" } = useParams<{ slug: string }>();
   const [wishes, setWishes] = useState<Wish[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -41,7 +43,7 @@ export function Wishes() {
   useEffect(() => {
     const ctrl = new AbortController();
     publicApi
-      .wishes(ctrl.signal)
+      .wishes(slug, ctrl.signal)
       .then((w) => {
         setWishes(w);
         setError(false);
@@ -49,7 +51,7 @@ export function Wishes() {
       .catch((e) => e.name !== "AbortError" && setError(true))
       .finally(() => !ctrl.signal.aborted && setLoading(false));
     return () => ctrl.abort();
-  }, [version]);
+  }, [version, slug]);
 
   // Repeat short lists so the marquee fills the screen.
   const track =

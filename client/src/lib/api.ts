@@ -100,49 +100,49 @@ export function uploadFiles<T>(
 
 // ---- Public ----
 export const publicApi = {
-  site: (signal?: AbortSignal) => request<SiteContent>("GET", "/api/site", undefined, { signal }),
-  rsvp: (body: { name: string; attending: "yes" | "no"; guests: number; phone: string; wish: string }) =>
-    request<{ id: number; wishPending: boolean }>("POST", "/api/rsvp", body),
-  wishes: (signal?: AbortSignal) => request<PublicWish[]>("GET", "/api/wishes", undefined, { signal }),
-  guestUploads: (signal?: AbortSignal) => request<Omit<GuestUpload, "status">[]>("GET", "/api/guest-uploads", undefined, { signal }),
-  uploadGuest: (files: File[], sender: string, onProgress?: (f: number) => void) =>
-    uploadFiles<{ count: number; pending: boolean }>("/api/guest-uploads", files, { sender }, onProgress),
+  site: (slug: string, signal?: AbortSignal) => request<SiteContent>("GET", `/api/${slug}/site`, undefined, { signal }),
+  rsvp: (slug: string, body: { name: string; attending: "yes" | "no"; guests: number; phone: string; wish: string }) =>
+    request<{ id: number; wishPending: boolean }>("POST", `/api/${slug}/rsvp`, body),
+  wishes: (slug: string, signal?: AbortSignal) => request<PublicWish[]>("GET", `/api/${slug}/wishes`, undefined, { signal }),
+  guestUploads: (slug: string, signal?: AbortSignal) => request<Omit<GuestUpload, "status">[]>("GET", `/api/${slug}/guest-uploads`, undefined, { signal }),
+  uploadGuest: (slug: string, files: File[], sender: string, onProgress?: (f: number) => void) =>
+    uploadFiles<{ count: number; pending: boolean }>(`/api/${slug}/guest-uploads`, files, { sender }, onProgress),
 };
 
 // ---- Admin ----
 const a = { auth: true };
 export const adminApi = {
-  login: (email: string, password: string) =>
-    request<{ token: string; user: { id: number; email: string } }>("POST", "/api/admin/auth/login", { email, password }),
-  me: () => request<{ id: number; email: string }>("GET", "/api/admin/auth/me", undefined, a),
-  changePassword: (current: string, next: string) => request<{ token: string }>("PUT", "/api/admin/auth/password", { current, next }, a),
+  login: (slug: string, email: string, password: string) =>
+    request<{ token: string; user: { id: number; email: string } }>("POST", `/api/${slug}/admin/auth/login`, { email, password }),
+  me: (slug: string) => request<{ id: number; email: string }>("GET", `/api/${slug}/admin/auth/me`, undefined, a),
+  changePassword: (slug: string, current: string, next: string) => request<{ token: string }>("PUT", `/api/${slug}/admin/auth/password`, { current, next }, a),
 
-  dashboard: () => request<DashboardStats>("GET", "/api/admin/dashboard", undefined, a),
+  dashboard: (slug: string) => request<DashboardStats>("GET", `/api/${slug}/admin/dashboard`, undefined, a),
 
-  content: () => request<SiteContent>("GET", "/api/admin/content", undefined, a),
-  saveContent: (c: SiteContent) => request<SiteContent>("PUT", "/api/admin/content", c, a),
+  content: (slug: string) => request<SiteContent>("GET", `/api/${slug}/admin/content`, undefined, a),
+  saveContent: (slug: string, c: SiteContent) => request<SiteContent>("PUT", `/api/${slug}/admin/content`, c, a),
 
-  media: (kind?: MediaKind) => request<Media[]>("GET", `/api/admin/media${kind ? `?kind=${kind}` : ""}`, undefined, a),
-  uploadMedia: (files: File[], onProgress?: (f: number) => void) => uploadFiles<Media[]>("/api/admin/media", files, {}, onProgress, true),
-  deleteMedia: (id: number, force = false) => request<void>("DELETE", `/api/admin/media/${id}${force ? "?force=1" : ""}`, undefined, a),
+  media: (slug: string, kind?: MediaKind) => request<Media[]>("GET", `/api/${slug}/admin/media${kind ? `?kind=${kind}` : ""}`, undefined, a),
+  uploadMedia: (slug: string, files: File[], onProgress?: (f: number) => void) => uploadFiles<Media[]>(`/api/${slug}/admin/media`, files, {}, onProgress, true),
+  deleteMedia: (slug: string, id: number, force = false) => request<void>("DELETE", `/api/${slug}/admin/media/${id}${force ? "?force=1" : ""}`, undefined, a),
 
-  rsvps: (q: { attending?: string; wish?: string; q?: string } = {}) => {
+  rsvps: (slug: string, q: { attending?: string; wish?: string; q?: string } = {}) => {
     const params = new URLSearchParams(Object.entries(q).filter(([, v]) => v) as [string, string][]);
-    return request<RsvpRecord[]>("GET", `/api/admin/rsvps?${params}`, undefined, a);
+    return request<RsvpRecord[]>("GET", `/api/${slug}/admin/rsvps?${params}`, undefined, a);
   },
-  setWishStatus: (id: number, wishStatus: ModerationStatus) => request<RsvpRecord>("PATCH", `/api/admin/rsvps/${id}`, { wishStatus }, a),
-  deleteRsvp: (id: number) => request<void>("DELETE", `/api/admin/rsvps/${id}`, undefined, a),
-  exportRsvps: async () => {
-    const res = await fetch("/api/admin/rsvps/export.csv", { headers: { Authorization: `Bearer ${tokenStore.get()}` } });
+  setWishStatus: (slug: string, id: number, wishStatus: ModerationStatus) => request<RsvpRecord>("PATCH", `/api/${slug}/admin/rsvps/${id}`, { wishStatus }, a),
+  deleteRsvp: (slug: string, id: number) => request<void>("DELETE", `/api/${slug}/admin/rsvps/${id}`, undefined, a),
+  exportRsvps: async (slug: string) => {
+    const res = await fetch(`/api/${slug}/admin/rsvps/export.csv`, { headers: { Authorization: `Bearer ${tokenStore.get()}` } });
     if (!res.ok) throw new ApiError(res.status, "Export failed");
     return res.blob();
   },
 
-  guestUploads: (status?: ModerationStatus) =>
-    request<GuestUpload[]>("GET", `/api/admin/guest-uploads${status ? `?status=${status}` : ""}`, undefined, a),
-  setGuestStatus: (id: number, status: ModerationStatus) => request<GuestUpload>("PATCH", `/api/admin/guest-uploads/${id}`, { status }, a),
-  guestToGallery: (id: number) => request<{ ok: true }>("POST", `/api/admin/guest-uploads/${id}/to-gallery`, undefined, a),
-  deleteGuestUpload: (id: number) => request<void>("DELETE", `/api/admin/guest-uploads/${id}`, undefined, a),
+  guestUploads: (slug: string, status?: ModerationStatus) =>
+    request<GuestUpload[]>("GET", `/api/${slug}/admin/guest-uploads${status ? `?status=${status}` : ""}`, undefined, a),
+  setGuestStatus: (slug: string, id: number, status: ModerationStatus) => request<GuestUpload>("PATCH", `/api/${slug}/admin/guest-uploads/${id}`, { status }, a),
+  guestToGallery: (slug: string, id: number) => request<{ ok: true }>("POST", `/api/${slug}/admin/guest-uploads/${id}/to-gallery`, undefined, a),
+  deleteGuestUpload: (slug: string, id: number) => request<void>("DELETE", `/api/${slug}/admin/guest-uploads/${id}`, undefined, a),
 };
 
 export async function downloadFile(url: string, name: string) {

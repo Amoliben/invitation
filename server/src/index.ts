@@ -9,22 +9,16 @@ import { migrate } from "./db/migrate.ts";
 import { seed } from "./db/seed.ts";
 import { errorHandler, handle } from "./lib/http.ts";
 import { backfillVariants, ogImage } from "./lib/images.ts";
-import { getContent } from "./lib/repo.ts";
-import { headTags, injectHead, seoInfo, siteDataTag } from "./lib/seo.ts";
+import { getContent, getWeddingId, listWeddings } from "./lib/repo.ts";
+import { headTags, injectHead, seoInfo, siteDataTag, baseUrl } from "./lib/seo.ts";
 import { adminRouter } from "./routes/admin/index.ts";
 import { publicRouter } from "./routes/public.ts";
 
 const app = express();
 app.disable("x-powered-by");
-app.set("trust proxy", "loopback"); // correct client IPs behind nginx/caddy on the same host
-// gzip/brotli for HTML, JS, CSS and JSON (images and video are already compressed and are skipped)
-// Brotli quality 5: ~same size as the maximum (11) at a fraction of the CPU per request.
+app.set("trust proxy", "loopback");
 app.use(compression({ brotli: { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } } }));
 
-/**
- * Content-Security-Policy: scripts and fonts only from this site; the map
- * iframe from Google; photos/videos may come from this site or any https URL the admin pastes.
- */
 const csp = (secure: boolean) =>
   [
     "default-src 'self'",
@@ -46,14 +40,14 @@ app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("Content-Security-Policy", csp(req.secure));
-  res.setHeader("X-Frame-Options", "DENY"); // older browsers; CSP frame-ancestors covers modern ones
+  res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()");
   res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
   if (req.secure) res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   next();
 });
 
-// ---- Uploaded files (supports HTTP range requests, so videos can seek) ----
+// ---- Static: uploaded files ----
 app.use(
   "/uploads",
   express.static(config.uploadDir, {
@@ -64,45 +58,73 @@ app.use(
   }),
 );
 
-// ---- API ----
-app.use("/api", express.json({ limit: "2mb" }));
-app.use("/api", publicRouter);
-app.use("/api/admin", adminRouter);
-app.use("/api", (_req, res) => {
-  res.status(404).json({ error: "Not found." });
-});
+// ---- API: slug-scoped ----
+app.use("/api/:slug", express.json({ limit: "2mb" }));
+app.use("/api/:slug", publicRouter);
+app.use("/api/:slug/admin", adminRouter);
+app.use("/api/:slug", (_req, res) => res.status(404).json({ error: "Not found." }));
 app.use(errorHandler);
 
-// ---- Link-preview image: 1200×630 JPEG cropped from the SEO image (or hero) ----
-app.get(
-  "/og-image.jpg",
-  handle(async (_req, res) => {
-    const src = seoInfo(await getContent()).imageSource;
+// ---- OG image per wedding ----
+app.get("/:slug/og-image.jpg", handle(async (req, res) => {
+  const { slug } = req.params;
+  try {
+    const content = await getContent(slug);
+    const src = seoInfo(content).imageSource;
     const file = src ? await ogImage(src) : null;
     if (file) return res.set("Cache-Control", "public, max-age=3600").sendFile(file);
     if (/^https?:\/\//.test(src)) return res.redirect(src);
-    res.status(404).end();
-  }),
-);
+  } catch { /* wedding not found */ }
+  res.status(404).end();
+}));
 
-// ---- Built client (production) ----
-// index.html is served with server-rendered <head> tags so link previews show the couple's details.
+// ---- Built React client ----
 const indexFile = path.join(config.clientDist, "index.html");
+
 if (fs.existsSync(indexFile)) {
   const template = fs.readFileSync(indexFile, "utf8");
-  const page = handle(async (req, res) => {
-    const content = await getContent();
-    const head = headTags(content, req) + (req.path.startsWith("/admin") ? "" : "\n    " + siteDataTag(content));
-    res.set("Cache-Control", "no-cache").type("html").send(injectHead(template, head));
+
+  // Landing page — inject a minimal head with no couple data
+  const landingHead = [
+    `<title>Wedding Invitations — Create Your Beautiful Online Invitation</title>`,
+    `<meta name="description" content="Create a stunning wedding invitation website for your special day. RSVP, photo gallery, love story and more." />`,
+    `<meta property="og:title" content="Wedding Invitations — Create Your Beautiful Online Invitation" />`,
+    `<meta property="og:type" content="website" />`,
+  ].join("\n    ");
+
+  app.get("/", (_req, res) => {
+    res.set("Cache-Control", "no-cache").type("html").send(injectHead(template, landingHead));
   });
-  app.get("/", page);
-  // Vite file names contain a content hash, so they can be cached for a year.
+
+  // Couple wedding page — /:slug and /:slug/*
+  const weddingPage = handle(async (req, res) => {
+    const { slug } = req.params;
+    try {
+      const content = await getContent(slug);
+      const isAdmin = req.path.endsWith("/admin") || req.path.includes("/admin/");
+      const head = headTags(content, req, slug) + (isAdmin ? "" : "\n    " + siteDataTag(content));
+      res.set("Cache-Control", "no-cache").type("html").send(injectHead(template, head));
+    } catch {
+      // Wedding not found — serve the landing page
+      res.set("Cache-Control", "no-cache").type("html").send(injectHead(template, landingHead));
+    }
+  });
+
+  // Assets cached forever (hashed filenames)
   app.use("/assets", express.static(path.join(config.clientDist, "assets"), { immutable: true, maxAge: "1y", fallthrough: false }));
   app.use(express.static(config.clientDist, { index: false, maxAge: "1h" }));
-  app.get("*", page);
+
+  // Slug-based routes
+  app.get("/:slug", weddingPage);
+  app.get("/:slug/*", weddingPage);
+
+  // Fallback for anything else (404 on unknown paths lands on landing)
+  app.get("*", (_req, res) => {
+    res.set("Cache-Control", "no-cache").type("html").send(injectHead(template, landingHead));
+  });
 }
 
-// ---- Start: migrate → seed → listen ----
+// ---- Start ----
 try {
   await migrate();
   await seed();

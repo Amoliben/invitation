@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { GuestUpload, ModerationStatus } from "../../../../shared/content.ts";
 import { adminApi } from "../../lib/api";
+import { useAuth } from "../auth";
 import { MediaThumb } from "../MediaPicker";
 import { Badge, Btn, Empty, errorText, formatBytes, formatDate, PageHeader, statusTone, useToast, pillCls } from "../ui";
 
@@ -10,18 +11,19 @@ export function GuestUploads() {
   const [tab, setTab] = useState<ModerationStatus | "all">("pending");
   const [items, setItems] = useState<GuestUpload[] | null>(null);
   const toast = useToast();
+  const { slug } = useAuth();
 
   useEffect(() => {
     setItems(null);
     adminApi
-      .guestUploads(tab === "all" ? undefined : tab)
+      .guestUploads(slug, tab === "all" ? undefined : tab)
       .then(setItems)
       .catch((e) => toast(errorText(e), true));
-  }, [tab, toast]);
+  }, [tab, toast, slug]);
 
   async function setStatus(u: GuestUpload, s: ModerationStatus) {
     try {
-      const updated = await adminApi.setGuestStatus(u.id, s);
+      const updated = await adminApi.setGuestStatus(slug, u.id, s);
       setItems((list) => (tab === "all" ? list?.map((x) => (x.id === u.id ? updated : x)) : list?.filter((x) => x.id !== u.id)) ?? null);
     } catch (e) {
       toast(errorText(e), true);
@@ -30,7 +32,7 @@ export function GuestUploads() {
 
   async function toGallery(u: GuestUpload) {
     try {
-      await adminApi.guestToGallery(u.id);
+      await adminApi.guestToGallery(slug, u.id);
       toast("Added to the main gallery");
     } catch (e) {
       toast(errorText(e), true);
@@ -40,7 +42,7 @@ export function GuestUploads() {
   async function remove(u: GuestUpload) {
     if (!confirm("Delete this upload permanently?")) return;
     try {
-      await adminApi.deleteGuestUpload(u.id);
+      await adminApi.deleteGuestUpload(slug, u.id);
       setItems((list) => list?.filter((x) => x.id !== u.id) ?? null);
     } catch (e) {
       toast(errorText(e), true);

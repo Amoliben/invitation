@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { SECTION_KEYS, type SectionKey, type SiteContent } from "../../../../shared/content.ts";
 import { adminApi } from "../../lib/api";
+import { useAuth } from "../auth";
 import { cx } from "../../lib/hooks";
 import { emptyL, LField, ListEditor, MediaField } from "../fields";
 import { MediaPicker, MediaThumb } from "../MediaPicker";
@@ -548,16 +549,17 @@ export function ContentEditor() {
   const [tab, setTab] = useState(tabs[0].id);
   const [saving, setSaving] = useState(false);
   const toast = useToast();
+  const { slug } = useAuth();
 
   useEffect(() => {
     adminApi
-      .content()
+      .content(slug)
       .then((c) => {
         setSaved(c);
         setDraft(c);
       })
       .catch((e) => toast(errorText(e), true));
-  }, [toast]);
+  }, [toast, slug]);
 
   const dirty = !!draft && JSON.stringify(draft) !== JSON.stringify(saved);
 
@@ -586,7 +588,7 @@ export function ContentEditor() {
     }
     setSaving(true);
     try {
-      const c = await adminApi.saveContent(draft);
+      const c = await adminApi.saveContent(slug, draft);
       setSaved(c);
       setDraft(c);
       toast("Saved — the site is updated.");

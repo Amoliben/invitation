@@ -4,7 +4,7 @@ import { useAuth } from "../auth";
 import { Btn, Card, errorText, Field, Input, PageHeader, useToast } from "../ui";
 
 export function Account() {
-  const { email, replaceToken } = useAuth();
+  const { email, replaceToken, slug } = useAuth();
   const toast = useToast();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -16,7 +16,7 @@ export function Account() {
     if (next !== confirmNext) return toast("New passwords don't match.", true);
     setBusy(true);
     try {
-      const r = await adminApi.changePassword(current, next);
+      const r = await adminApi.changePassword(slug, current, next);
       replaceToken(r.token);
       setCurrent("");
       setNext("");

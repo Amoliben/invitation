@@ -12,6 +12,8 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 
 export const baseUrl = (req: Request) => (config.publicUrl || `${req.protocol}://${req.get("host")}`).replace(/\/$/, "");
 
+export const slugBaseUrl = (req: Request, slug: string) => `${baseUrl(req)}/${slug}`;
+
 export function seoInfo(c: SiteContent) {
   const names = `${c.couple.groom.en} & ${c.couple.bride.en}`;
   return {
@@ -36,11 +38,11 @@ function preloadEnvelope(c: SiteContent) {
   return `<link rel="preload" as="image" href="${esc(src)}" fetchpriority="high" />`;
 }
 
-export function headTags(c: SiteContent, req: Request) {
-  if (req.path.startsWith("/admin")) {
+export function headTags(c: SiteContent, req: Request, slug?: string) {
+  if (req.path.endsWith("/admin") || req.path.includes("/admin/")) {
     return `<title>Wedding admin</title>\n    <meta name="robots" content="noindex, nofollow" />`;
   }
-  const base = baseUrl(req);
+  const base = slug ? slugBaseUrl(req, slug) : baseUrl(req);
   const { title, description, imageSource, names } = seoInfo(c);
   const image = imageSource.startsWith("/uploads/") ? `${base}/og-image.jpg` : imageSource;
   const event = {

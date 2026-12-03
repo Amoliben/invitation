@@ -1,9 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useParams } from "react-router-dom";
 import { adminApi, setUnauthorizedHandler, tokenStore } from "../lib/api";
 
 interface Auth {
   email: string | null;
   ready: boolean;
+  slug: string;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
   replaceToken: (token: string) => void;
@@ -12,6 +14,7 @@ interface Auth {
 const AuthContext = createContext<Auth | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { slug = "" } = useParams<{ slug: string }>();
   const [email, setEmail] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
 
@@ -27,21 +30,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
     adminApi
-      .me()
+      .me(slug)
       .then((u) => setEmail(u.email))
       .catch(() => tokenStore.set(null))
       .finally(() => setReady(true));
-  }, [logout]);
+  }, [logout, slug]);
 
   const login = useCallback(async (e: string, p: string) => {
-    const r = await adminApi.login(e, p);
+    const r = await adminApi.login(slug, e, p);
     tokenStore.set(r.token);
     setEmail(r.user.email);
-  }, []);
+  }, [slug]);
 
   const replaceToken = useCallback((t: string) => tokenStore.set(t), []);
 
-  const value = useMemo(() => ({ email, ready, login, logout, replaceToken }), [email, ready, login, logout, replaceToken]);
+  const value = useMemo(() => ({ email, ready, slug, login, logout, replaceToken }), [email, ready, slug, login, logout, replaceToken]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ModerationStatus, RsvpRecord } from "../../../../shared/content.ts";
 import { adminApi } from "../../lib/api";
+import { useAuth } from "../auth";
 import { Badge, Btn, Card, Empty, errorText, formatDate, Input, inputCls, PageHeader, statusTone, useToast } from "../ui";
 
 export function Rsvps() {
@@ -9,10 +10,11 @@ export function Rsvps() {
   const [wish, setWish] = useState("");
   const [q, setQ] = useState("");
   const toast = useToast();
+  const { slug } = useAuth();
 
   const load = useCallback(() => {
-    adminApi.rsvps({ attending, wish, q }).then(setRows).catch((e) => toast(errorText(e), true));
-  }, [attending, wish, q, toast]);
+    adminApi.rsvps(slug, { attending, wish, q }).then(setRows).catch((e) => toast(errorText(e), true));
+  }, [slug, attending, wish, q, toast]);
 
   useEffect(() => {
     const id = window.setTimeout(load, 250);
@@ -21,7 +23,7 @@ export function Rsvps() {
 
   async function setStatus(r: RsvpRecord, s: ModerationStatus) {
     try {
-      const updated = await adminApi.setWishStatus(r.id, s);
+      const updated = await adminApi.setWishStatus(slug, r.id, s);
       setRows((list) => list?.map((x) => (x.id === r.id ? updated : x)) ?? null);
     } catch (e) {
       toast(errorText(e), true);
@@ -31,7 +33,7 @@ export function Rsvps() {
   async function remove(r: RsvpRecord) {
     if (!confirm(`Delete the RSVP from ${r.name}?`)) return;
     try {
-      await adminApi.deleteRsvp(r.id);
+      await adminApi.deleteRsvp(slug, r.id);
       setRows((list) => list?.filter((x) => x.id !== r.id) ?? null);
     } catch (e) {
       toast(errorText(e), true);
@@ -40,7 +42,7 @@ export function Rsvps() {
 
   async function exportCsv() {
     try {
-      const blob = await adminApi.exportRsvps();
+      const blob = await adminApi.exportRsvps(slug);
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "rsvps.csv";

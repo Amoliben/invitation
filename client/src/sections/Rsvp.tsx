@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from "react";
+import { useParams } from "react-router-dom";
 import { ids } from "../config/nav";
 import { ApiError, publicApi } from "../lib/api";
 import { useContent } from "../lib/content";
@@ -33,6 +34,7 @@ export const RSVP_EVENT = "rsvp:submitted";
 export function Rsvp() {
   const c = useContent();
   const { t, tl, lang } = usePrefs();
+  const { slug = "" } = useParams<{ slug: string }>();
   const [done, setDone] = useState<{ wishPending: boolean } | null>(null);
   const [sending, setSending] = useState(false);
   const [attending, setAttending] = useState<"yes" | "no">("yes");
@@ -52,7 +54,7 @@ export function Rsvp() {
 
     setSending(true);
     try {
-      const r = await publicApi.rsvp({
+      const r = await publicApi.rsvp(slug, {
         name,
         attending,
         wish,

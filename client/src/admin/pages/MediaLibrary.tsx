@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Media, MediaKind } from "../../../../shared/content.ts";
 import { adminApi, ApiError } from "../../lib/api";
+import { useAuth } from "../auth";
 import { MediaThumb, UploadButton } from "../MediaPicker";
 import { Btn, Empty, errorText, formatBytes, formatDate, PageHeader, useToast, pillCls } from "../ui";
 
@@ -10,19 +11,20 @@ export function MediaLibrary() {
   const [items, setItems] = useState<Media[] | null>(null);
   const [filter, setFilter] = useState<MediaKind | "all">("all");
   const toast = useToast();
+  const { slug } = useAuth();
 
   useEffect(() => {
-    adminApi.media().then(setItems).catch((e) => toast(errorText(e), true));
-  }, [toast]);
+    adminApi.media(slug).then(setItems).catch((e) => toast(errorText(e), true));
+  }, [toast, slug]);
 
   async function remove(m: Media) {
     if (!confirm(`Delete "${m.originalName}"?`)) return;
     try {
-      await adminApi.deleteMedia(m.id);
+      await adminApi.deleteMedia(slug, m.id);
     } catch (e) {
       if (!(e instanceof ApiError && e.status === 409)) return toast(errorText(e), true);
       if (!confirm(`${e.message}\n\nDelete anyway? It will disappear from the site.`)) return;
-      await adminApi.deleteMedia(m.id, true).catch((err) => toast(errorText(err), true));
+      await adminApi.deleteMedia(slug, m.id, true).catch((err) => toast(errorText(err), true));
     }
     setItems((list) => list?.filter((x) => x.id !== m.id) ?? null);
     toast("Deleted");

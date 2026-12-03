@@ -12,22 +12,24 @@ import { MediaLibrary } from "./pages/MediaLibrary";
 import { Rsvps } from "./pages/Rsvps";
 import { ToastProvider } from "./ui";
 
-const nav = [
-  { to: "/admin", label: "Dashboard", short: "Home", icon: LayoutDashboard, end: true },
-  { to: "/admin/content", label: "Site content", short: "Content", icon: PenLine },
-  { to: "/admin/media", label: "Media library", short: "Media", icon: Images },
-  { to: "/admin/rsvps", label: "RSVPs & wishes", short: "RSVPs", icon: Users },
-  { to: "/admin/guest-uploads", label: "Guest uploads", short: "Uploads", icon: Camera },
-  { to: "/admin/account", label: "Account", short: "Account", icon: UserCog },
-];
-
-const headerBtn = "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:min-h-9";
-
 function Shell() {
-  const { email, ready, logout } = useAuth();
+  const { email, ready, logout, slug } = useAuth();
   const { theme, setTheme } = usePrefs();
   if (!ready) return null;
   if (!email) return <Login />;
+
+  const base = `/${slug}/admin`;
+
+  const nav = [
+    { to: base, label: "Dashboard", short: "Home", icon: LayoutDashboard, end: true },
+    { to: `${base}/content`, label: "Site content", short: "Content", icon: PenLine },
+    { to: `${base}/media`, label: "Media library", short: "Media", icon: Images },
+    { to: `${base}/rsvps`, label: "RSVPs & wishes", short: "RSVPs", icon: Users },
+    { to: `${base}/guest-uploads`, label: "Guest uploads", short: "Uploads", icon: Camera },
+    { to: `${base}/account`, label: "Account", short: "Account", icon: UserCog },
+  ];
+
+  const headerBtn = "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:min-h-9";
 
   return (
     <div className="min-h-dvh bg-secondary/30 font-sans text-foreground">
@@ -38,7 +40,7 @@ function Shell() {
             <span className="font-display text-2xl text-accent">&amp;</span>
             <span className="text-sm font-medium text-muted-foreground">Admin Panel</span>
           </div>
-          <a href="/" target="_blank" rel="noreferrer" className={headerBtn} aria-label="View site (opens in a new tab)">
+          <a href={`/${slug}`} target="_blank" rel="noreferrer" className={headerBtn} aria-label="View site (opens in a new tab)">
             <ExternalLink size={18} aria-hidden="true" />
             <span className="hidden sm:inline">View Site</span>
           </a>
@@ -80,7 +82,7 @@ function Shell() {
           <Route path="rsvps" element={<Rsvps />} />
           <Route path="guest-uploads" element={<GuestUploads />} />
           <Route path="account" element={<Account />} />
-          <Route path="*" element={<Navigate to="/admin" replace />} />
+          <Route path="*" element={<Navigate to={base} replace />} />
         </Routes>
       </main>
 

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Media, MediaKind } from "../../../shared/content.ts";
 import { Modal } from "../components/Modal";
 import { adminApi } from "../lib/api";
+import { useAuth } from "./auth";
 import { cx } from "../lib/hooks";
 import { Img } from "../components/Img";
 import { Btn, Empty, errorText, useToast } from "./ui";
@@ -22,6 +23,7 @@ export function MediaThumb({ url, kind, className }: { url: string; kind: MediaK
 /** Upload button with progress bar. Calls onUploaded with the new library items. */
 export function UploadButton({ kinds, onUploaded, label = "Upload" }: { kinds: MediaKind[]; onUploaded: (m: Media[]) => void; label?: string }) {
   const toast = useToast();
+  const { slug } = useAuth();
   const input = useRef<HTMLInputElement>(null);
   const [progress, setProgress] = useState<number | null>(null);
 
@@ -29,7 +31,7 @@ export function UploadButton({ kinds, onUploaded, label = "Upload" }: { kinds: M
     if (!files.length) return;
     setProgress(0);
     try {
-      const created = await adminApi.uploadMedia(files, setProgress);
+      const created = await adminApi.uploadMedia(slug, files, setProgress);
       onUploaded(created);
       toast(`Uploaded ${created.length} file${created.length > 1 ? "s" : ""}`);
     } catch (e) {
@@ -66,14 +68,15 @@ export function MediaPicker({
   const [items, setItems] = useState<Media[] | null>(null);
   const [selected, setSelected] = useState<number[]>([]);
   const toast = useToast();
+  const { slug } = useAuth();
 
   useEffect(() => {
     adminApi
-      .media()
+      .media(slug)
       .then((all) => setItems(all.filter((m) => kinds.includes(m.kind))))
       .catch((e) => toast(errorText(e), true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [slug]);
 
   const toggle = (m: Media) => {
     if (!multiple) {

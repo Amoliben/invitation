@@ -1,6 +1,6 @@
 /** Data access helpers: row → API shape mapping and the site content document. */
 import type { GuestUpload, Media, RsvpRecord, SiteContent } from "../../../shared/content.ts";
-import { exec, one, type Row } from "../db/index.ts";
+import { exec, many, one, type Row } from "../db/index.ts";
 import { defaultContent } from "../defaultContent.ts";
 import { HttpError } from "./http.ts";
 import { publicUrl } from "./storage.ts";
@@ -38,28 +38,49 @@ export const toGuestUpload = (r: Row): GuestUpload => ({
   createdAt: iso(r.created_at),
 });
 
-// ---- Site content (settings row 'site', jsonb) ----
+// ---- Wedding lookup ----
 
-/**
- * Site content is read on every page view, so it is cached in memory and refreshed
- * immediately when the admin saves (and at least every 30 s, in case the database was
- * edited directly). Treat the returned object as read-only.
- */
-let cache: { value: SiteContent; at: number } | null = null;
+export async function getWeddingId(slug: string): Promise<number> {
+  const row = await one<{ id: number; status: string }>("SELECT id, status FROM weddings WHERE slug = $1", [slug]);
+  if (!row) throw new HttpError(404, "Wedding not found.");
+  if (row.status === "suspended") throw new HttpError(403, "This wedding site is currently unavailable.");
+  return row.id;
+}
+
+export async function getWeddingById(id: number): Promise<{ id: number; slug: string; status: string } | null> {
+  return one<{ id: number; slug: string; status: string }>("SELECT id, slug, status FROM weddings WHERE id = $1", [id]);
+}
+
+export async function listWeddings() {
+  return many<{ id: number; slug: string; status: string; created_at: string; updated_at: string }>(
+    "SELECT id, slug, status, created_at, updated_at FROM weddings ORDER BY created_at DESC",
+  );
+}
+
+// ---- Site content (wedding jsonb content column) ----
+
+/** Per-slug in-memory cache. */
+const contentCache = new Map<string, { value: SiteContent; at: number }>();
 const CACHE_MS = 30_000;
 
-export async function getContent(): Promise<SiteContent> {
-  if (cache && Date.now() - cache.at < CACHE_MS) return cache.value;
-  const row = await one<{ value: Partial<SiteContent> }>("SELECT value FROM settings WHERE key = 'site'");
-  cache = { value: withDefaults(row?.value ?? {}), at: Date.now() };
-  return cache.value;
+export async function getContent(slug: string): Promise<SiteContent> {
+  const cached = contentCache.get(slug);
+  if (cached && Date.now() - cached.at < CACHE_MS) return cached.value;
+  const row = await one<{ content: Partial<SiteContent> }>("SELECT content FROM weddings WHERE slug = $1", [slug]);
+  if (!row) throw new HttpError(404, "Wedding not found.");
+  const value = withDefaults(row.content ?? {});
+  contentCache.set(slug, { value, at: Date.now() });
+  return value;
+}
+
+export function invalidateContentCache(slug: string) {
+  contentCache.delete(slug);
 }
 
 const emptyL = () => ({ en: "", am: "", om: "" });
 const isPlainObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const isL = (v: unknown): v is Record<string, unknown> => isPlainObject(v) && typeof v.en === "string" && typeof v.am === "string";
 
-/** English → Afaan Oromoo for every default text, used to translate content saved before Oromo existed. */
 const OM_BY_EN = new Map<string, string>();
 (function collect(v: unknown) {
   if (isL(v)) {
@@ -68,7 +89,6 @@ const OM_BY_EN = new Map<string, string>();
   else if (isPlainObject(v)) Object.values(v).forEach(collect);
 })(defaultContent);
 
-/** Adds `om` to every translated text that lacks it (unchanged default text gets its Oromo translation). */
 function fillOm(v: unknown) {
   if (isL(v)) {
     if (typeof v.om !== "string") v.om = OM_BY_EN.get(v.en as string) ?? "";
@@ -76,11 +96,6 @@ function fillOm(v: unknown) {
   else if (isPlainObject(v)) Object.values(v).forEach(fillOm);
 }
 
-/**
- * Fills keys added in newer versions so older saved documents stay complete:
- * missing top-level keys come from the defaults, and object sections (rsvp, sections, …)
- * are merged one level deep so new fields appear with their default value.
- */
 function withDefaults(stored: Partial<SiteContent>): SiteContent {
   const out: Record<string, unknown> = { ...defaultContent };
   for (const [key, value] of Object.entries(stored)) {
@@ -94,8 +109,6 @@ function withDefaults(stored: Partial<SiteContent>): SiteContent {
   return c;
 }
 
-
-/** Upgrades the old shape (one shared `bank`, accounts without bank/note) to per-account banks. */
 function normalizeGifts(g: SiteContent["gifts"] & { bank?: SiteContent["gifts"]["accounts"][number]["bank"] }): SiteContent["gifts"] {
   const legacyBank = g.bank ?? emptyL();
   return {
@@ -110,7 +123,6 @@ function normalizeGifts(g: SiteContent["gifts"] & { bank?: SiteContent["gifts"][
   };
 }
 
-/** Account numbers: digits, spaces and dashes only (bank accounts, IBAN-length max, phone wallets). */
 const ACCOUNT_NUMBER = /^[0-9][0-9 -]{3,40}$/;
 
 function validateGifts(g: unknown) {
@@ -126,11 +138,10 @@ function validateGifts(g: unknown) {
   });
 }
 
-/** Validates top-level shape against the defaults and saves. Accepts a partial document. */
-export async function saveContent(input: unknown): Promise<SiteContent> {
+export async function saveContent(slug: string, input: unknown): Promise<SiteContent> {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw new HttpError(400, "Content must be an object.");
   const incoming = input as Record<string, unknown>;
-  const next = { ...(await getContent()) } as Record<string, unknown>;
+  const next = { ...(await getContent(slug)) } as Record<string, unknown>;
 
   for (const [key, def] of Object.entries(defaultContent)) {
     if (!(key in incoming)) continue;
@@ -142,10 +153,24 @@ export async function saveContent(input: unknown): Promise<SiteContent> {
   }
 
   await exec(
-    `INSERT INTO settings (key, value, updated_at) VALUES ('site', $1::jsonb, now())
-     ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
-    [JSON.stringify(next)],
+    `UPDATE weddings SET content = $1::jsonb, updated_at = now() WHERE slug = $2`,
+    [JSON.stringify(next), slug],
   );
-  cache = null; // next read picks up the saved version
-  return getContent();
+  invalidateContentCache(slug);
+  return getContent(slug);
+}
+
+// ---- Create a new wedding ----
+
+const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,60}[a-z0-9]$/;
+
+export async function createWedding(slug: string): Promise<{ id: number; slug: string }> {
+  if (!SLUG_RE.test(slug)) throw new HttpError(400, "Slug must be 3–62 lowercase letters, numbers or hyphens, starting and ending with a letter or number.");
+  const existing = await one<{ id: number }>("SELECT id FROM weddings WHERE slug = $1", [slug]);
+  if (existing) throw new HttpError(409, `The slug "${slug}" is already taken.`);
+  const row = await one<{ id: number; slug: string }>(
+    "INSERT INTO weddings (slug, content) VALUES ($1, $2::jsonb) RETURNING id, slug",
+    [slug, JSON.stringify(defaultContent)],
+  );
+  return row!;
 }

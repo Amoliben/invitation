@@ -7,8 +7,8 @@ import { guestUploadsRouter } from "./guestUploads.ts";
 import { mediaRouter } from "./media.ts";
 import { rsvpsRouter } from "./rsvps.ts";
 
-/** Everything under /api/admin. Only /auth/login is reachable without a token. */
-export const adminRouter = Router();
+/** Everything under /api/:slug/admin. Only /auth/login is reachable without a token. */
+export const adminRouter = Router({ mergeParams: true });
 
 adminRouter.use("/auth", authRouter);
 adminRouter.use(requireAdmin);
