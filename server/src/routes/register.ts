@@ -115,28 +115,33 @@ registerRouter.post("/:slug/pay/init", handle(async (req, res) => {
   );
 
   // Call Chapa initialize API
-  const chapaRes = await fetch(`${config.chapaBaseUrl}/transaction/initialize`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${config.chapaSecretKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      amount: config.subscriptionAmount,
-      currency: config.subscriptionCurrency,
-      email: wedding.owner_email,
-      first_name: wedding.owner_name.split(" ")[0] || wedding.owner_name,
-      last_name: wedding.owner_name.split(" ").slice(1).join(" ") || "—",
-      phone_number: wedding.owner_phone,
-      tx_ref: txRef,
-      callback_url: callbackUrl,
-      return_url: returnUrl,
-      customization: {
-        title: "Wedding Invitation — Lifetime Access",
-        description: `One-time payment for ${wedding.owner_name}'s wedding invitation site`,
+  let chapaRes: Response;
+  try {
+    chapaRes = await fetch(`${config.chapaBaseUrl}/transaction/initialize`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.chapaSecretKey}`,
+        "Content-Type": "application/json",
       },
-    }),
-  });
+      body: JSON.stringify({
+        amount: config.subscriptionAmount,
+        currency: config.subscriptionCurrency,
+        email: wedding.owner_email,
+        first_name: wedding.owner_name.split(" ")[0] || wedding.owner_name,
+        last_name: wedding.owner_name.split(" ").slice(1).join(" ") || "—",
+        phone_number: wedding.owner_phone,
+        tx_ref: txRef,
+        callback_url: callbackUrl,
+        return_url: returnUrl,
+        customization: {
+          title: "Wedding Invitation — Lifetime Access",
+          description: `One-time payment for ${wedding.owner_name}'s wedding invitation site`,
+        },
+      }),
+    });
+  } catch {
+    throw new HttpError(502, "Could not connect to Chapa. Please try again shortly.");
+  }
 
   const data = await chapaRes.json() as { status: string; data?: { checkout_url: string }; message?: string };
   if (data.status !== "success" || !data.data?.checkout_url) {
