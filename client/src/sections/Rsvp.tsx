@@ -76,7 +76,7 @@ export function Rsvp() {
       ) : done ? (
         <div className="stationery relative mx-auto max-w-xl rounded-3xl bg-card p-8 text-center shadow-elegant sm:p-12" role="status">
           <div className="btn-gold mx-auto mb-6 grid h-20 w-20 place-items-center rounded-full text-4xl text-accent-foreground" aria-hidden="true">✓</div>
-          <h3 className="font-script text-4xl text-accent">{t("Thank you!")}</h3>
+          <h3 className="font-display text-4xl font-medium text-accent">{t("Thank you!")}</h3>
           <p className="mt-2 font-display text-2xl font-medium text-primary">{t("Your response has been received")}</p>
           <p className="mx-auto mt-3 max-w-md text-muted-foreground">
             {t(attending === "yes" ? "We're overjoyed that you'll be part of our special day." : "You will be missed, and we're grateful you let us know.")}
@@ -96,12 +96,12 @@ export function Rsvp() {
               <p className="eyebrow-caps text-tan">{t("RSVP")}</p>
               <p className="mt-5 font-display text-3xl font-medium leading-snug">
                 {tl(c.couple.groom)}
-                <span className="mx-1.5 font-script text-2xl text-tan">&amp;</span>
+                <span className="mx-1.5 font-display text-2xl font-medium text-tan">&amp;</span>
                 {tl(c.couple.bride)}
               </p>
             </div>
             <div className="relative">
-              <p className="font-script text-3xl text-tan">{t("We're getting married")}</p>
+              <p className="font-display text-3xl font-medium text-tan">{t("We're getting married")}</p>
               <div className="mt-4 flex items-center gap-3" aria-hidden="true">
                 <span className="h-px w-10 bg-cream/40" />
                 <span className="rotate-45 text-tan text-sm">◆</span>

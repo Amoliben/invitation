@@ -20,7 +20,7 @@ export function Invitation() {
         {hasText(inv.verse) && (
           <div className="relative mx-auto mt-10 max-w-lg rounded-2xl bg-secondary/60 px-7 py-8 sm:px-10 sm:py-9">
             <span className="absolute -top-5 left-6 font-display text-7xl leading-none text-accent/25" aria-hidden="true">"</span>
-            <blockquote className="relative whitespace-pre-line font-display text-lg italic leading-8 text-foreground/80 sm:text-xl sm:leading-9">
+            <blockquote className="relative whitespace-pre-line font-display text-lg leading-8 text-foreground/80 sm:text-xl sm:leading-9">
               {tl(inv.verse)}
             </blockquote>
             <p className="mt-4 eyebrow-caps text-accent">{tl(inv.verseRef)}</p>

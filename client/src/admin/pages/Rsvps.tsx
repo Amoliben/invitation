@@ -92,7 +92,7 @@ export function Rsvps() {
                     {r.wish && <Badge tone={statusTone[r.wishStatus]}>wish {r.wishStatus}</Badge>}
                   </div>
                   {r.wish && (
-                    <p className="mt-1.5 rounded-md bg-secondary/60 px-3 py-2 text-sm italic text-muted-foreground">
+                    <p className="mt-1.5 rounded-md bg-secondary/60 px-3 py-2 text-sm text-muted-foreground">
                       "{r.wish}"
                     </p>
                   )}

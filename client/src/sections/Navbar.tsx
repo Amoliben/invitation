@@ -178,7 +178,7 @@ export function Navbar() {
           aria-label={`${tl(content.couple.groom)} & ${tl(content.couple.bride)} — ${t("Home")}`}
         >
           {tl(content.couple.groom)[0]}
-          <span className="font-script text-accent">&amp;</span>
+          <span className="font-display text-accent">&amp;</span>
           {tl(content.couple.bride)[0]}
         </button>
 

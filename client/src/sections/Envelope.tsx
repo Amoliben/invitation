@@ -35,13 +35,13 @@ export function Envelope({ onOpen }: { onOpen: () => void }) {
       <div className="relative z-10 mx-auto max-w-2xl text-cream">
         <p className="eyebrow-caps text-cream/75">{t("Together with our families")}</p>
 
-        <p className="mt-8 font-script text-4xl text-tan sm:text-5xl">{t("You're invited")}</p>
+        <p className="mt-8 font-display text-4xl font-medium text-tan sm:text-5xl">{t("You're invited")}</p>
         <p className="mt-3 eyebrow-caps text-cream/60">{t("The wedding of")}</p>
 
         {/* Names with gold ampersand */}
         <h1 className="mt-5 flex flex-col items-center gap-1 font-display text-5xl font-medium leading-tight tracking-tight text-cream sm:text-6xl md:text-7xl">
           <span>{tl(c.couple.groom)}</span>
-          <span className="my-0.5 font-script text-3xl normal-case tracking-normal text-tan sm:text-4xl">&amp;</span>
+          <span className="my-0.5 font-display text-3xl font-medium normal-case tracking-normal text-tan sm:text-4xl">&amp;</span>
           <span>{tl(c.couple.bride)}</span>
         </h1>
 

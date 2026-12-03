@@ -31,10 +31,10 @@ export function Closing() {
 
         <Reveal className="mx-auto max-w-xl">
           <span className="block text-3xl text-tan/70" aria-hidden="true">❦</span>
-          <p className="mt-4 font-script text-3xl text-tan sm:text-4xl">{t("With love")}</p>
+          <p className="mt-4 font-display text-3xl font-medium text-tan sm:text-4xl">{t("With love")}</p>
           <h2 className="mt-3 flex flex-col items-center font-display text-5xl font-medium leading-tight tracking-tight sm:text-6xl">
             <span>{tl(c.couple.groom)}</span>
-            <span className="my-1 font-script text-3xl text-tan">&amp;</span>
+            <span className="my-1 font-display text-3xl font-medium text-tan">&amp;</span>
             <span>{tl(c.couple.bride)}</span>
           </h2>
           <div className="mx-auto mt-7 flex max-w-xs items-center justify-center gap-3" aria-hidden="true">

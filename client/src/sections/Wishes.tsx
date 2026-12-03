@@ -14,10 +14,10 @@ function WishCard({ name, text }: { name: string; text: string }) {
     <figure className="stationery relative flex h-52 w-64 shrink-0 flex-col justify-between overflow-hidden rounded-2xl bg-card p-5 text-left shadow-soft transition-all duration-500 hover:-translate-y-1 hover:shadow-elegant sm:h-60 sm:w-80 sm:p-6">
       <span className="absolute -top-2 left-3 font-display text-6xl leading-none text-rose/30" aria-hidden="true">“</span>
       <span className="absolute right-3 top-4 rotate-45 text-accent/50" aria-hidden="true">◆</span>
-      <blockquote className="relative mt-4 line-clamp-3 break-words text-sm italic leading-relaxed text-muted-foreground">{text}</blockquote>
+      <blockquote className="relative mt-4 line-clamp-3 break-words text-sm leading-relaxed text-muted-foreground">{text}</blockquote>
       <figcaption className="mt-4 flex items-center gap-2 truncate">
         <span className="h-px w-6 bg-accent/60" aria-hidden="true" />
-        <span className="truncate font-script text-2xl text-primary">{name}</span>
+        <span className="truncate font-display text-xl font-medium text-primary">{name}</span>
       </figcaption>
     </figure>
   );
@@ -97,7 +97,7 @@ export function Wishes() {
             <div className="divide-y divide-border">
               {wishes.map((w, i) => (
                 <article key={`${w.id}-${i}`} className="py-5 sm:py-6">
-                  <h4 className="break-words font-script text-2xl text-primary">{w.name}</h4>
+                  <h4 className="break-words font-display text-xl font-medium text-primary">{w.name}</h4>
                   <p className="mt-1.5 whitespace-pre-line break-words text-sm leading-relaxed text-muted-foreground sm:text-base">{w.text}</p>
                 </article>
               ))}

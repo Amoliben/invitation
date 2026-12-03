@@ -35,7 +35,7 @@ export function Countdown() {
     >
       {done ? (
         <Reveal className="text-center">
-          <p className="font-script text-4xl text-tan sm:text-5xl">{t("Just married!")}</p>
+          <p className="font-display text-4xl font-medium text-tan sm:text-5xl">{t("Just married!")}</p>
           <h2 className="mt-3 font-display text-4xl font-medium text-cream sm:text-5xl">{t("Thank you for celebrating with us")}</h2>
           <p className="mt-5 eyebrow-caps text-cream/70">{tl(c.event.dateLabel)}</p>
         </Reveal>

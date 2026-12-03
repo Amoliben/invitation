@@ -22,7 +22,7 @@ export function Footer() {
       <span className="pointer-events-none absolute left-[8%] top-[22%] text-2xl text-tan/25 animate-twinkle" aria-hidden="true">✦</span>
       <span className="pointer-events-none absolute right-[10%] top-[68%] text-lg text-tan/20 animate-twinkle" style={{ animationDelay: "1.8s" }} aria-hidden="true">✦</span>
       <div className="mx-auto max-w-5xl text-center">
-        <p className="font-script text-4xl text-tan sm:text-5xl">
+        <p className="font-display text-4xl font-medium text-tan sm:text-5xl">
           {tl(c.couple.groom)} &amp; {tl(c.couple.bride)}
         </p>
         <p className="mt-3 eyebrow-caps text-cream/65">{tl(c.event.dateLabel)}</p>

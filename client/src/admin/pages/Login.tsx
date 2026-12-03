@@ -26,7 +26,7 @@ export function Login() {
     <main className="grid min-h-dvh place-items-center bg-secondary/30 px-4 font-sans">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <span className="font-script text-5xl text-accent">&amp;</span>
+          <span className="font-display text-5xl font-medium text-accent">&amp;</span>
           <h1 className="mt-2 font-sans text-2xl font-semibold tracking-tight text-foreground">Admin Sign In</h1>
           <p className="mt-1.5 text-sm text-muted-foreground">Sign in to manage your wedding site</p>
         </div>

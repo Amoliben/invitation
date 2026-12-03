@@ -52,7 +52,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   if (!content) {
     return (
       <div className="grid min-h-dvh place-items-center bg-background" aria-busy="true">
-        <span className="font-script text-4xl text-accent animate-pulse">&amp;</span>
+        <span className="font-display text-4xl text-accent animate-pulse">&amp;</span>
       </div>
     );
   }

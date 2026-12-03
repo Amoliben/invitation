@@ -35,7 +35,7 @@ function Shell() {
         <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2 sm:gap-3 sm:py-3">
           <div className="mr-auto flex items-center gap-2">
             <span className="font-display text-xl font-semibold text-primary">Wedding</span>
-            <span className="font-script text-2xl text-accent">&amp;</span>
+            <span className="font-display text-2xl text-accent">&amp;</span>
             <span className="text-sm font-medium text-muted-foreground">Admin Panel</span>
           </div>
           <a href="/" target="_blank" rel="noreferrer" className={headerBtn} aria-label="View site (opens in a new tab)">

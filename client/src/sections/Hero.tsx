@@ -30,7 +30,7 @@ export function Hero() {
         <p className="eyebrow-caps text-tan">{t("We're getting married")}</p>
         <h1 className="mt-4 flex flex-col items-center font-display text-6xl font-medium leading-[1.04] tracking-tight sm:flex-row sm:justify-center sm:text-8xl xl:text-9xl">
           <span>{tl(c.couple.groom)}</span>
-          <span className="my-2 font-script text-4xl text-tan sm:mx-4 sm:my-0 sm:text-6xl">&amp;</span>
+          <span className="my-2 font-display text-5xl font-medium text-tan sm:mx-4 sm:my-0 sm:text-6xl">&amp;</span>
           <span>{tl(c.couple.bride)}</span>
         </h1>
         <div className="mx-auto mt-8 flex max-w-md items-center justify-center gap-4" aria-hidden="true">
