@@ -6,42 +6,58 @@ import { ArrowDownIcon } from "../components/icons";
 import { Img } from "../components/Img";
 import { Button } from "../components/ui";
 import { hasText } from "../lib/text";
+import { localDate } from "../lib/calendar";
 
 export function Hero() {
   const c = useContent();
-  const { t, tl } = usePrefs();
+  const { t, tl, lang } = usePrefs();
+  const d = localDate(c, lang);
   return (
-    <section id={ids.home} className="relative flex min-h-svh items-center justify-center overflow-hidden bg-navy">
-      {c.images.hero && <Img src={c.images.hero} alt={`${tl(c.couple.groom)} & ${tl(c.couple.bride)}`} loading="eager" fetchPriority="high" className="hero-zoom absolute inset-0 h-full w-full object-cover" />}
-      <div className="absolute inset-0" style={{ background: "var(--gradient-hero)" }} aria-hidden="true" />
+    <section id={ids.home} className="relative flex min-h-svh flex-col overflow-hidden bg-navy md:flex-row">
+      {/* Photo rail (left on desktop, backdrop on mobile) */}
+      <div className="absolute inset-0 md:relative md:w-[46%] md:shrink-0">
+        {c.images.hero && (
+          <Img
+            src={c.images.hero}
+            alt={`${tl(c.couple.groom)} & ${tl(c.couple.bride)}`}
+            loading="eager"
+            fetchPriority="high"
+            className="hero-zoom h-full w-full object-cover"
+          />
+        )}
+        <div className="absolute inset-0 md:bg-linear-to-t md:from-navy/30 md:via-navy/10 md:to-navy/40" style={{ background: "linear-gradient(180deg, oklch(16% 0.02 52 / 0.55) 0%, oklch(18% 0.022 52 / 0.35) 45%, oklch(15% 0.02 52 / 0.85) 100%)" }} aria-hidden="true" />
+      </div>
 
-      {/* Twinkling stars */}
-      <span className="animate-twinkle pointer-events-none absolute left-[10%] top-[20%] text-2xl text-tan/70 sm:text-3xl" aria-hidden="true">✦</span>
-      <span className="animate-twinkle pointer-events-none absolute right-[12%] top-[30%] text-xl text-cream/60 sm:text-2xl" style={{ animationDelay: "1.2s" }} aria-hidden="true">✦</span>
-      <span className="animate-twinkle pointer-events-none absolute bottom-[24%] left-[16%] text-base text-tan/60 sm:text-xl" style={{ animationDelay: "2.1s" }} aria-hidden="true">✦</span>
-      <span className="animate-float-slow pointer-events-none absolute right-[8%] top-[16%] text-3xl text-tan/40 sm:text-5xl" aria-hidden="true">❀</span>
-      <span className="animate-float-slow pointer-events-none absolute bottom-[18%] right-[18%] text-2xl text-cream/30 sm:text-4xl" style={{ animationDelay: "2.6s" }} aria-hidden="true">✦</span>
+      {/* Content band (right) */}
+      <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 pb-20 pt-24 text-center text-cream md:pb-0 md:pt-0">
+        <div className="grain pointer-events-none absolute inset-0" aria-hidden="true" />
+        <span className="animate-twinkle pointer-events-none absolute left-[8%] top-[18%] text-2xl text-tan/50" aria-hidden="true">✦</span>
+        <span className="animate-twinkle pointer-events-none absolute right-[10%] bottom-[26%] text-base text-tan/40" style={{ animationDelay: "1.3s" }} aria-hidden="true">✦</span>
 
-      {/* Thin keyline frame, like a printed card */}
-      <div className="keyline-frame pointer-events-none absolute inset-4 m-auto hidden max-w-[120rem] rounded-sm sm:block" aria-hidden="true" />
-
-      <div className="hero-text relative z-10 mx-auto max-w-3xl px-6 pb-24 pt-28 text-center text-cream xl:max-w-5xl">
         <p className="eyebrow-caps text-tan">{t("We're getting married")}</p>
-        <h1 className="mt-4 flex flex-col items-center font-display text-6xl font-medium leading-[1.04] tracking-tight sm:flex-row sm:justify-center sm:text-8xl xl:text-9xl">
+
+        <h1 className="mt-5 flex flex-col items-center font-display text-6xl font-medium leading-[1.05] tracking-tight sm:text-7xl lg:text-8xl">
           <span>{tl(c.couple.groom)}</span>
-          <span className="my-2 font-script text-4xl text-tan sm:mx-4 sm:my-0 sm:text-6xl">&amp;</span>
+          <span className="my-1 font-script text-4xl normal-case text-tan sm:my-2 sm:text-5xl">&amp;</span>
           <span>{tl(c.couple.bride)}</span>
         </h1>
-        <div className="mx-auto mt-8 flex max-w-md items-center justify-center gap-4" aria-hidden="true">
-          <span className="h-px flex-1 bg-gradient-to-r from-transparent to-cream/50" />
-          <span className="rotate-45 text-tan">◆</span>
-          <span className="eyebrow-caps text-cream/95">{tl(c.event.dateLabel)}</span>
-          <span className="rotate-45 text-tan">◆</span>
-          <span className="h-px flex-1 bg-gradient-to-l from-transparent to-cream/50" />
+
+        {/* Giant outlined day behind the date line, desktop only */}
+        <div className="pointer-events-none absolute inset-x-0 top-1/2 hidden -translate-y-[130%] justify-center lg:flex" aria-hidden="true">
+          <span className="font-display text-[9rem] font-semibold leading-none text-transparent opacity-25" style={{ WebkitTextStroke: "1px oklch(78% 0.09 84 / 0.6)" }}>{d.day}</span>
         </div>
-        {hasText(c.hero.message) && <p className="mx-auto mt-7 max-w-xl whitespace-pre-line break-words text-base leading-relaxed text-cream/90 sm:text-lg">{tl(c.hero.message)}</p>}
-        <div className="mt-10 flex justify-center">
-          <Button size="lg" onClick={() => scrollToId(c.sections.rsvp ? ids.rsvp : ids.countdown)} className="w-full uppercase tracking-[0.2em] sm:w-auto">
+
+        <div className="relative mt-8 flex items-center gap-4" aria-hidden="true">
+          <span className="h-px w-16 bg-gradient-to-r from-transparent to-cream/45" />
+          <span className="rotate-45 text-tan">◆</span>
+          <span className="h-px w-16 bg-gradient-to-l from-transparent to-cream/45" />
+        </div>
+        <p className="relative mt-5 eyebrow-caps text-cream/90">{tl(c.event.dateLabel)}</p>
+
+        {hasText(c.hero.message) && <p className="relative mt-7 max-w-md whitespace-pre-line break-words text-base leading-relaxed text-cream/85 sm:text-lg">{tl(c.hero.message)}</p>}
+
+        <div className="relative mt-10 flex flex-col items-center gap-4">
+          <Button size="lg" onClick={() => scrollToId(c.sections.rsvp ? ids.rsvp : ids.countdown)} className="w-full uppercase tracking-[0.25em] sm:w-auto">
             {t("You are invited")}
           </Button>
         </div>
@@ -53,7 +69,7 @@ export function Hero() {
           cancelScrollCorrection();
           window.scrollBy({ top: window.innerHeight, behavior: "smooth" });
         }}
-        className="absolute bottom-6 left-1/2 z-10 grid h-11 w-11 -translate-x-1/2 place-items-center rounded-full text-cream/80 transition-colors hover:text-cream"
+        className="absolute bottom-6 left-1/2 z-20 grid h-11 w-11 -translate-x-1/2 place-items-center rounded-full text-cream/80 transition-colors hover:text-cream md:left-auto md:right-8 md:translate-x-0"
         aria-label={t("Scroll down")}
       >
         <ArrowDownIcon size={28} className="animate-bounce" />

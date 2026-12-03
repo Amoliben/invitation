@@ -57,6 +57,7 @@ export const am: Record<string, string> = {
   // Dress code, FAQ, closing
   "What to wear": "ምን እንልበስ",
   "Questions & Answers": "ጥያቄዎችና መልሶች",
+  "If you're wondering about something, it's probably answered here.": "ስለ ማንኛውም ነገር እየተሰማዎት ከሆነ፣ በዚህ ተመልሶ ተመልክቷል።",
   "With love": "በፍቅር",
   "RSVP Now": "አሁን ያረጋግጡ",
   "Share the invitation": "ግብዣውን ያጋሩ",

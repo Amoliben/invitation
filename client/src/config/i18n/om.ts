@@ -58,6 +58,7 @@ export const om: Record<string, string> = {
   // Dress code, FAQ, closing
   "What to wear": "Maal uffanna",
   "Questions & Answers": "Gaaffii fi Deebii",
+  "If you're wondering about something, it's probably answered here.": "Wanti tokko yoo xinxalaa jiraattan, deebiin isaa asitti jiraachuu danda'a.",
   "With love": "Jaalalaan",
   "RSVP Now": "Amma Mirkaneessaa",
   "Share the invitation": "Affeerraa qoodaa",

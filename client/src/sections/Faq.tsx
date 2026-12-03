@@ -18,7 +18,7 @@ function Item({ q, a }: { q: string; a: string }) {
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-controls={id}
-          className="group flex w-full items-center justify-between gap-4 py-6 text-left font-display text-lg font-medium text-primary transition-colors hover:text-accent sm:text-xl"
+          className="group flex w-full items-center justify-between gap-4 py-5 text-left font-display text-lg font-medium text-primary transition-colors hover:text-accent sm:text-xl"
         >
           <span className="flex items-baseline gap-3">
             <span className="text-sm text-accent/70" aria-hidden="true">{open ? "◆" : "◇"}</span>
@@ -29,7 +29,7 @@ function Item({ q, a }: { q: string; a: string }) {
       </h3>
       <div id={id} role="region" className={cx("grid transition-[grid-template-rows] duration-400 ease-out", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
         <div className="overflow-hidden">
-          <p className="whitespace-pre-line pb-6 pl-6 text-sm leading-relaxed text-muted-foreground sm:text-base">{a}</p>
+          <p className="whitespace-pre-line pb-5 pl-6 text-sm leading-relaxed text-muted-foreground sm:text-base">{a}</p>
         </div>
       </div>
     </div>
@@ -42,13 +42,22 @@ export function Faq() {
   const items = c.faq.filter((f) => hasText(f.q) && hasText(f.a));
   if (items.length === 0) return null;
   return (
-    <Section id={ids.faq} width="3xl">
-      <SectionTitle eyebrow="Good to know" title="Questions & Answers" />
-      <Reveal className="stationery rounded-3xl bg-card px-6 shadow-soft sm:px-10">
-        {items.map((f, i) => (
-          <Item key={i} q={tl(f.q)} a={tl(f.a)} />
-        ))}
-      </Reveal>
+    <Section id={ids.faq} tone="muted" width="5xl">
+      <div className="grid gap-10 md:grid-cols-[1fr_1.3fr] md:gap-14">
+        {/* Sticky intro column */}
+        <div className="md:sticky md:top-24 md:self-start">
+          <SectionTitle
+            eyebrow="Good to know"
+            title="Questions & Answers"
+            subtitle="If you're wondering about something, it's probably answered here."
+          />
+        </div>
+        <Reveal className="stationery rounded-3xl bg-card px-6 shadow-soft sm:px-9">
+          {items.map((f, i) => (
+            <Item key={i} q={tl(f.q)} a={tl(f.a)} />
+          ))}
+        </Reveal>
+      </div>
     </Section>
   );
 }

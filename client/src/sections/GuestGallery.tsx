@@ -98,18 +98,41 @@ export function GuestGallery() {
   return (
     <Section id={ids.guestGallery}>
       <SectionTitle eyebrow="Share the joy" title="Guest Gallery" subtitle="Captured a moment you love? Share your photos and videos with us." />
-      <Reveal className="stationery mx-auto max-w-xl rounded-3xl bg-card px-5 py-9 text-center shadow-soft sm:px-10 sm:py-11">
-        <p className="eyebrow-caps text-accent">{t("Share your photos")}</p>
-        <UploadForm />
-        <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-          <button type="button" onClick={() => setOpen(true)} className={pillClass}>
-            {t("View all photos")}
-          </button>
-          {telegram && (
-            <a href={telegram} target="_blank" rel="noopener noreferrer" className={pillClass}>
-              {t("Send photos on Telegram")}
-            </a>
-          )}
+      <Reveal className="stationery mx-auto grid max-w-3xl overflow-hidden rounded-3xl bg-card shadow-soft md:grid-cols-[1fr_1.2fr]">
+        {/* Left: description band */}
+        <div className="relative hidden flex-col justify-center gap-4 bg-secondary/50 p-9 text-left md:flex">
+          <span className="eyebrow-caps text-accent">{t("Guest Gallery")}</span>
+          <p className="text-base leading-relaxed text-muted-foreground">{t("Captured a moment you love? Share your photos and videos with us.")}</p>
+          <div className="mt-2 flex items-center gap-3" aria-hidden="true">
+            <span className="h-px w-10 bg-accent/50" />
+            <span className="rotate-45 text-accent text-sm">◆</span>
+          </div>
+          <div className="mt-2 flex flex-col gap-3">
+            <button type="button" onClick={() => setOpen(true)} className="w-fit rounded-full border border-accent/60 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-primary transition-colors hover:bg-accent/10">
+              {t("View all photos")}
+            </button>
+            {telegram && (
+              <a href={telegram} target="_blank" rel="noopener noreferrer" className="w-fit rounded-full border border-accent/60 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-primary transition-colors hover:bg-accent/10">
+                {t("Send photos on Telegram")}
+              </a>
+            )}
+          </div>
+        </div>
+
+        {/* Right: upload form */}
+        <div className="p-6 text-center sm:p-9">
+          <p className="eyebrow-caps text-accent md:hidden">{t("Guest Gallery")}</p>
+          <UploadForm />
+          <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center md:hidden">
+            <button type="button" onClick={() => setOpen(true)} className={pillClass}>
+              {t("View all photos")}
+            </button>
+            {telegram && (
+              <a href={telegram} target="_blank" rel="noopener noreferrer" className={pillClass}>
+                {t("Send photos on Telegram")}
+              </a>
+            )}
+          </div>
         </div>
       </Reveal>
 
