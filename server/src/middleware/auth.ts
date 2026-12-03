@@ -32,9 +32,18 @@ export const requireAdmin = handle(async (req, res, next) => {
 
   // If the user is scoped to a wedding, make sure the slug matches
   if (row.wedding_id !== null && slug) {
-    const wedding = await one<{ slug: string }>("SELECT slug FROM weddings WHERE id = $1", [row.wedding_id]);
+    const wedding = await one<{ slug: string; sub_status: string }>(
+      "SELECT slug, sub_status FROM weddings WHERE id = $1",
+      [row.wedding_id],
+    );
     if (!wedding || wedding.slug !== slug) {
       res.status(403).json({ error: "Access denied." });
+      return;
+    }
+    // Allow payment-related paths through even if unpaid
+    const isPayPath = req.path.startsWith("/pay") || req.path.startsWith("/auth");
+    if (wedding.sub_status !== "paid" && !isPayPath) {
+      res.status(402).json({ error: "subscription_required", slug });
       return;
     }
   }

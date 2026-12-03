@@ -6,9 +6,7 @@ const isProd = process.env.NODE_ENV === "production";
 export const config = {
   isProd,
   port: Number(process.env.PORT ?? 4000),
-  /** Public site address used in link previews, e.g. https://natnaelandbethel.com (optional). */
   publicUrl: process.env.PUBLIC_URL ?? "",
-  /** e.g. postgres://user:pass@localhost:5432/event_ceremony */
   databaseUrl: process.env.DATABASE_URL ?? "postgres://localhost:5432/event_ceremony",
   uploadDir: path.resolve(root, process.env.UPLOAD_DIR ?? "uploads"),
   clientDist: path.resolve(root, "../client/dist"),
@@ -18,6 +16,11 @@ export const config = {
   adminPassword: process.env.ADMIN_PASSWORD ?? "admin123",
   maxUploadBytes: Number(process.env.MAX_UPLOAD_MB ?? 500) * 1024 * 1024,
   guestMaxUploadBytes: Number(process.env.GUEST_MAX_UPLOAD_MB ?? 100) * 1024 * 1024,
+  // Chapa payment
+  chapaSecretKey: process.env.CHAPA_SECRET_KEY ?? "",
+  chapaBaseUrl: "https://api.chapa.co/v1",
+  subscriptionAmount: 10000,
+  subscriptionCurrency: "ETB",
 };
 
 if (isProd && config.jwtSecret === "dev-only-secret-change-me") {

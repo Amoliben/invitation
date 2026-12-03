@@ -11,12 +11,15 @@ import { Login } from "./pages/Login";
 import { MediaLibrary } from "./pages/MediaLibrary";
 import { Rsvps } from "./pages/Rsvps";
 import { ToastProvider } from "./ui";
+import { PaymentGate } from "./PaymentGate";
 
 function Shell() {
-  const { email, ready, logout, slug } = useAuth();
+  const { email, ready, logout, slug, subscriptionRequired, tokenValue } = useAuth();
   const { theme, setTheme } = usePrefs();
   if (!ready) return null;
   if (!email) return <Login />;
+  // Payment gate — show before the full admin shell
+  if (subscriptionRequired) return <PaymentGate slug={slug} token={tokenValue} />;
 
   const base = `/${slug}/admin`;
 

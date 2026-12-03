@@ -13,6 +13,7 @@ import { getContent, getWeddingId, listWeddings } from "./lib/repo.ts";
 import { headTags, injectHead, seoInfo, siteDataTag, baseUrl } from "./lib/seo.ts";
 import { adminRouter } from "./routes/admin/index.ts";
 import { publicRouter } from "./routes/public.ts";
+import { registerRouter } from "./routes/register.ts";
 
 const app = express();
 app.disable("x-powered-by");
@@ -58,8 +59,11 @@ app.use(
   }),
 );
 
+// ---- API: registration & payment (global, no slug) ----
+app.use("/api", express.json({ limit: "2mb" }));
+app.use("/api", registerRouter);
+
 // ---- API: slug-scoped ----
-app.use("/api/:slug", express.json({ limit: "2mb" }));
 app.use("/api/:slug", publicRouter);
 app.use("/api/:slug/admin", adminRouter);
 app.use("/api/:slug", (_req, res) => res.status(404).json({ error: "Not found." }));
