@@ -18,7 +18,7 @@ export function Countdown() {
     <Section
       id={ids.countdown}
       tone="dark"
-      width="6xl"
+      width="5xl"
       decoration={
         <>
           {/* side text */}

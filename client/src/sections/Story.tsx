@@ -8,7 +8,7 @@ export function Story() {
   const c = useContent();
   const { tl } = usePrefs();
   return (
-    <Section id={ids.story} tone="muted" width="6xl">
+    <Section id={ids.story} tone="muted" width="5xl">
       <SectionTitle eyebrow="How it began" title="Our Love Story" subtitle="Every great love has a beginning. Here's a glimpse of ours." />
       <div className="flex flex-col">
         {c.story.map((item, i) => (

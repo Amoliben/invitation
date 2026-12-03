@@ -51,13 +51,21 @@ export function Reveal({
 }
 
 const tones = { default: "", muted: "bg-secondary/50", dark: "grain relative overflow-hidden bg-navy text-cream" };
-/** Container widths. Wider sections stretch further on large monitors; "3xl" stays narrow for reading. */
+/**
+ * Container widths, tuned per section kind:
+ *  - "3xl" narrow reading column (closed notes)
+ *  - "4xl" editorial lists and cards (Invitation, Details)
+ *  - "5xl" split/two-column layouts (Schedule, Locations, FAQ, RSVP, Films, DressCode)
+ *  - "6xl" wide multi-column layouts (Countdown, Story, About, Gifts, GuestGallery)
+ *  - "full" edge-to-edge masonry (Gallery)
+ * Each steps up once more on xl and 2xl so large screens stay balanced.
+ */
 const widths = {
-  "3xl": "max-w-3xl",
-  "4xl": "max-w-4xl xl:max-w-5xl",
+  "3xl": "max-w-3xl xl:max-w-4xl",
+  "4xl": "max-w-4xl xl:max-w-5xl 2xl:max-w-6xl",
   "5xl": "max-w-5xl xl:max-w-6xl 2xl:max-w-7xl",
-  "6xl": "max-w-6xl xl:max-w-7xl 2xl:max-w-[96rem]",
-  full: "max-w-[120rem]",
+  "6xl": "max-w-6xl xl:max-w-7xl 2xl:max-w-[88rem]",
+  full: "max-w-[110rem]",
 };
 
 export function Section({

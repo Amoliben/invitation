@@ -9,7 +9,7 @@ export function About() {
   const c = useContent();
   const { tl } = usePrefs();
   return (
-    <Section id={ids.about}>
+    <Section id={ids.about} width="5xl">
       <SectionTitle eyebrow="Get to know us" title="About the Couple" subtitle="Two different worlds that found a perfect rhythm together." />
       <div className="space-y-20 md:space-y-0">
         {c.people.map((person, i) => {

@@ -18,7 +18,7 @@ export function Gifts() {
   const [open, setOpen] = useState(!c.gifts.reveal);
 
   return (
-    <Section id={ids.gifts}>
+    <Section id={ids.gifts} width="4xl">
       <SectionTitle eyebrow="With gratitude" title="Gift Registry" subtitle={tl(c.gifts.message) || undefined} />
 
       {open ? (

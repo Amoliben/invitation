@@ -96,7 +96,7 @@ export function GuestGallery() {
   const msg = "py-12 text-center text-sm text-muted-foreground";
 
   return (
-    <Section id={ids.guestGallery}>
+    <Section id={ids.guestGallery} width="5xl">
       <SectionTitle eyebrow="Share the joy" title="Guest Gallery" subtitle="Captured a moment you love? Share your photos and videos with us." />
       <Reveal className="stationery mx-auto grid max-w-3xl overflow-hidden rounded-3xl bg-card shadow-soft md:grid-cols-[1fr_1.2fr]">
         {/* Left: description band */}
