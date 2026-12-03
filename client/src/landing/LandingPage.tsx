@@ -133,6 +133,7 @@ export default function LandingPage() {
     setErrors({});
     try {
       const r = await initPay(slug, token);
+      // Could be a full Chapa URL or a relative mock URL
       window.location.href = r.checkoutUrl;
     } catch (err) {
       setErrors({ submit: err instanceof Error ? err.message : "Could not initiate payment." });

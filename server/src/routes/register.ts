@@ -114,6 +114,21 @@ registerRouter.post("/:slug/pay/init", handle(async (req, res) => {
     [wedding.id, txRef, config.subscriptionAmount, config.subscriptionCurrency],
   );
 
+  // In dev/test mode without a real key, return a mock URL
+  if (!config.chapaSecretKey || config.chapaSecretKey.startsWith("your-chapa")) {
+    // Simulate successful payment for local testing
+    await exec(
+      "UPDATE chapa_transactions SET status = 'success', updated_at = now() WHERE tx_ref = $1",
+      [txRef],
+    );
+    await exec(
+      `UPDATE weddings SET sub_status = 'paid', sub_paid_at = now() WHERE id = $1`,
+      [wedding.id],
+    );
+    res.json({ checkoutUrl: `/${slug}/admin?payment=success&mock=1`, txRef });
+    return;
+  }
+
   // Call Chapa initialize API
   let chapaRes: Response;
   try {
