@@ -9,22 +9,22 @@ import { Btn, Field, Input, Textarea } from "./ui";
 export function LField({ label, value, onChange, multiline = false, hint }: { label: string; value: L; onChange: (v: L) => void; multiline?: boolean; hint?: string }) {
   const Comp = multiline ? Textarea : Input;
   const langs = [
-    { key: "en", tag: "EN", placeholder: "English" },
-    { key: "am", tag: "AM", placeholder: "አማርኛ" },
-    { key: "om", tag: "OM", placeholder: "Afaan Oromoo" },
+    { key: "en", tag: "EN", placeholder: "English", name: "English" },
+    { key: "am", tag: "አ", placeholder: "አማርኛ", name: "Amharic" },
+    { key: "om", tag: "O", placeholder: "Afaan Oromoo", name: "Oromoo" },
   ] as const;
   return (
     <div>
-      <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</span>
-      <div className="grid gap-2 md:grid-cols-3">
+      <span className="mb-2 block text-sm font-medium text-foreground">{label}</span>
+      <div className="grid gap-3 md:grid-cols-3">
         {langs.map((l) => (
           <div key={l.key} className="relative">
-            <Comp value={value[l.key] ?? ""} onChange={(e) => onChange({ ...value, [l.key]: e.target.value })} placeholder={l.placeholder} lang={l.key} className="pr-10" />
-            <span className="pointer-events-none absolute right-2 top-2.5 text-xs font-semibold text-muted-foreground/70">{l.tag}</span>
+            <Comp value={value[l.key] ?? ""} onChange={(e) => onChange({ ...value, [l.key]: e.target.value })} placeholder={l.placeholder} lang={l.key} className="pr-12" aria-label={`${label} (${l.name})`} />
+            <span className="pointer-events-none absolute right-3 top-3 rounded bg-secondary px-2 py-0.5 text-xs font-bold text-muted-foreground">{l.tag}</span>
           </div>
         ))}
       </div>
-      {hint && <span className="mt-1 block text-xs text-muted-foreground">{hint}</span>}
+      {hint && <span className="mt-1.5 block text-sm leading-relaxed text-muted-foreground">{hint}</span>}
     </div>
   );
 }
@@ -34,17 +34,17 @@ export function MediaField({ label, value, onChange, kind = "image", hint }: { l
   const [picking, setPicking] = useState(false);
   return (
     <Field label={label} hint={hint}>
-      <div className="flex items-center gap-3">
-        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-border bg-secondary">
-          {value ? <MediaThumb url={value} kind={kind} className="h-full w-full" /> : <div className="grid h-full place-items-center text-xs text-muted-foreground">None</div>}
+      <div className="flex items-center gap-4">
+        <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg border-2 border-border bg-secondary">
+          {value ? <MediaThumb url={value} kind={kind} className="h-full w-full" /> : <div className="grid h-full place-items-center text-xs text-muted-foreground">Empty</div>}
         </div>
         <div className="min-w-0 flex-1 space-y-2">
           <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder="/uploads/… or https://…" />
-          <div className="flex gap-2">
-            <Btn size="sm" variant="secondary" onClick={() => setPicking(true)}>Choose from library</Btn>
+          <div className="flex flex-wrap gap-2">
+            <Btn size="sm" variant="secondary" onClick={() => setPicking(true)}>📁 Choose from library</Btn>
             {value && <Btn size="sm" variant="ghost" onClick={() => onChange("")}>Clear</Btn>}
           </div>
-          {kind === "audio" && value && <audio src={value} controls className="h-8 w-full" />}
+          {kind === "audio" && value && <audio src={value} controls className="h-9 w-full" />}
         </div>
       </div>
       {picking && <MediaPicker kind={kind} onPick={([m]) => onChange(m.url)} onClose={() => setPicking(false)} />}
@@ -78,15 +78,15 @@ export function ListEditor<T>({
     <div className="space-y-3">
       {items.map((item, i) => (
         <div key={i} className="relative">
-          <details open={items.length <= 3} className="group rounded-lg border border-border bg-background">
+          <details open={items.length <= 3} className="group overflow-hidden rounded-lg border border-border bg-background shadow-sm">
             {/* Tapping the title opens/closes the item; the action buttons sit beside it, not inside it. */}
-            <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 py-1 pl-3 pr-36 sm:pr-28">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 py-2 pl-4 pr-40 font-medium transition-colors hover:bg-secondary/50 sm:pr-32">
               <span className="text-muted-foreground transition-transform group-open:rotate-90" aria-hidden="true">▸</span>
-              <span className="min-w-0 flex-1 truncate text-sm font-medium">{itemLabel(item, i) || `Item ${i + 1}`}</span>
+              <span className="min-w-0 flex-1 truncate text-sm">{itemLabel(item, i) || `Item ${i + 1}`}</span>
             </summary>
-            <div className="space-y-4 border-t border-border p-3">{render(item, (next) => onChange(items.map((x, j) => (j === i ? next : x))), i)}</div>
+            <div className="space-y-5 border-t border-border bg-card p-4">{render(item, (next) => onChange(items.map((x, j) => (j === i ? next : x))), i)}</div>
           </details>
-          <div className="absolute right-1 top-0.5 flex items-center">
+          <div className="absolute right-1 top-1 flex items-center rounded-lg bg-background/80 backdrop-blur">
             <Btn size="sm" variant="ghost" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move up">
               <ChevronUp size={18} aria-hidden="true" />
             </Btn>
@@ -96,7 +96,7 @@ export function ListEditor<T>({
             <Btn
               size="sm"
               variant="ghost"
-              className="text-destructive"
+              className="text-destructive hover:bg-destructive/10"
               aria-label="Remove"
               onClick={() => {
                 if (confirm("Remove this item?")) onChange(items.filter((_, j) => j !== i));

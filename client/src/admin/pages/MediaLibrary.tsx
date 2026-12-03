@@ -33,46 +33,48 @@ export function MediaLibrary() {
   return (
     <>
       <PageHeader
-        title="Media library"
-        subtitle="Photos, videos and music used on the site. Upload here, then pick them in Site content."
+        title="Media Library"
+        subtitle="Photos, videos, and audio used throughout your wedding site. Upload here, then select them in Site Content."
         actions={<UploadButton kinds={["image", "video", "audio"]} label="Upload files" onUploaded={(m) => setItems((prev) => [...m, ...(prev ?? [])])} />}
       />
-      <div className="-mx-4 mb-4 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        {filters.map((f) => (
-          <button
-            key={f}
-            type="button"
-            onClick={() => setFilter(f)}
-            className={pillCls(filter === f)}
-          >
-            {f}
-          </button>
-        ))}
+      <div className="-mx-4 mb-5 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <div className="inline-flex gap-1 rounded-lg bg-secondary p-1">
+          {filters.map((f) => (
+            <button
+              key={f}
+              type="button"
+              onClick={() => setFilter(f)}
+              className={pillCls(filter === f)}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
       </div>
       {items === null ? (
         <Empty>Loading…</Empty>
       ) : shown.length === 0 ? (
-        <Empty>No files yet.</Empty>
+        <Empty>No files in this category yet.</Empty>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {shown.map((m) => (
-            <figure key={m.id} className="overflow-hidden rounded-xl border border-border bg-card">
+            <figure key={m.id} className="overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-all hover:border-accent/60 hover:shadow-md">
               <a href={m.url} target="_blank" rel="noreferrer">
                 <MediaThumb url={m.url} kind={m.kind} className="aspect-square w-full" />
               </a>
-              <figcaption className="space-y-1 p-2.5">
-                <p className="truncate text-sm font-medium" title={m.originalName}>{m.originalName}</p>
+              <figcaption className="space-y-1.5 p-3">
+                <p className="truncate text-sm font-semibold" title={m.originalName}>{m.originalName}</p>
                 <p className="text-xs text-muted-foreground">
                   {m.kind} · {formatBytes(m.size)}
                 </p>
                 <p className="text-xs text-muted-foreground">{formatDate(m.createdAt)}</p>
-                <div className="flex gap-1 pt-1">
+                <div className="flex gap-1.5 border-t border-border pt-2">
                   <Btn
                     size="sm"
                     variant="secondary"
                     onClick={() => {
                       navigator.clipboard?.writeText(m.url);
-                      toast("URL copied");
+                      toast("URL copied to clipboard");
                     }}
                   >
                     Copy URL

@@ -14,7 +14,6 @@ type TabProps = { c: SiteContent; update: Update };
 // ------------------------------------------------------------------ tabs
 
 function GeneralTab({ c, update }: TabProps) {
-  // "2026-11-21T15:00:00+03:00" → local part + offset
   const local = c.event.date.slice(0, 16);
   const offset = c.event.date.length > 19 ? c.event.date.slice(19) : "+03:00";
   const setDate = (l: string, o: string) => update((d) => void (d.event.date = `${l}:00${o}`));
@@ -43,7 +42,7 @@ function GeneralTab({ c, update }: TabProps) {
         <div className="mt-4 space-y-4">
           <LField label="Date as displayed" value={c.event.dateLabel} onChange={(v) => update((d) => void (d.event.dateLabel = v))} hint="e.g. November 21, 2026 / ኅዳር 12 ቀን 2019 ዓ.ም" />
           <div>
-            <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">Amharic date card (Schedule section)</span>
+            <span className="mb-2 block text-sm font-medium text-foreground">Amharic date card (Schedule section)</span>
             <div className="grid gap-2 sm:grid-cols-3">
               <Input placeholder="Weekday — ቅዳሜ" value={c.event.amDate.weekday} onChange={(e) => update((d) => void (d.event.amDate.weekday = e.target.value))} />
               <Input placeholder="Day — 12" value={c.event.amDate.day} onChange={(e) => update((d) => void (d.event.amDate.day = e.target.value))} />
@@ -76,8 +75,12 @@ function GeneralTab({ c, update }: TabProps) {
         <p className="mb-4 text-sm text-muted-foreground">What guests see when the invitation link is shared. Leave empty to use the names, date and hero photo.</p>
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-4">
-            <Field label="Title"><Input value={c.seo.title} maxLength={90} onChange={(e) => update((d) => void (d.seo.title = e.target.value))} placeholder={`${c.couple.groom.en} & ${c.couple.bride.en} — Our Wedding Celebration`} /></Field>
-            <Field label="Description"><Textarea value={c.seo.description} maxLength={200} onChange={(e) => update((d) => void (d.seo.description = e.target.value))} /></Field>
+            <Field label="Title">
+              <Input value={c.seo.title} maxLength={90} onChange={(e) => update((d) => void (d.seo.title = e.target.value))} placeholder={`${c.couple.groom.en} & ${c.couple.bride.en} — Our Wedding Celebration`} />
+            </Field>
+            <Field label="Description">
+              <Textarea value={c.seo.description} maxLength={200} onChange={(e) => update((d) => void (d.seo.description = e.target.value))} />
+            </Field>
           </div>
           <MediaField label="Preview image" value={c.seo.image} onChange={(v) => update((d) => void (d.seo.image = v))} hint="Cropped to 1200×630 automatically. Uses the hero photo if empty." />
         </div>
@@ -151,7 +154,7 @@ function DetailsTab({ c, update }: TabProps) {
         <div className="space-y-5">
           <LField label="Description" multiline value={dc.text} onChange={(v) => update((d) => void (d.dressCode.text = v))} hint="e.g. Formal attire. We kindly ask guests to wear…" />
           <div>
-            <span className="mb-2 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">Color palette</span>
+            <span className="mb-2 block text-sm font-medium text-foreground">Color palette</span>
             <div className="flex flex-wrap items-center gap-3">
               {dc.palette.map((hex, i) => (
                 <div key={i} className="flex items-center gap-1 rounded-lg border border-border bg-background p-1">
@@ -170,7 +173,7 @@ function DetailsTab({ c, update }: TabProps) {
           </div>
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Example photos</span>
+              <span className="text-sm font-medium text-foreground">Example photos</span>
               <Btn size="sm" variant="secondary" onClick={() => setPicking(true)}>+ Add photos</Btn>
             </div>
             {dc.images.length > 0 && (
@@ -311,7 +314,7 @@ function GalleryTab({ c, update }: TabProps) {
       title={`Gallery (${c.gallery.length})`}
       actions={<Btn onClick={() => setPicking(true)}>+ Add photos / videos</Btn>}
     >
-      <Field label="Shown before “See all photos”" className="mb-4 max-w-xs">
+      <Field label={'Shown before "See all photos"'} className="mb-4 max-w-xs">
         <Input type="number" min={1} max={100} value={c.galleryPreviewCount} onChange={(e) => update((d) => void (d.galleryPreviewCount = Number(e.target.value) || 1))} />
       </Field>
       {c.gallery.length === 0 ? (
@@ -324,12 +327,10 @@ function GalleryTab({ c, update }: TabProps) {
                 <MediaThumb url={g.url} kind={g.kind} className="aspect-square w-full" />
                 <span className="absolute left-1.5 top-1.5 rounded-md bg-background/85 px-1.5 text-xs tabular-nums text-foreground">{i + 1}</span>
               </div>
-              <div className="flex items-center justify-between">
-                <div className="flex">
-                  <Btn size="sm" variant="ghost" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move earlier">←</Btn>
-                  <Btn size="sm" variant="ghost" disabled={i === c.gallery.length - 1} onClick={() => move(i, 1)} aria-label="Move later">→</Btn>
-                  <Btn size="sm" variant="ghost" className="text-destructive" onClick={() => update((d) => void d.gallery.splice(i, 1))} aria-label="Remove">✕</Btn>
-                </div>
+              <div className="flex">
+                <Btn size="sm" variant="ghost" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move earlier">←</Btn>
+                <Btn size="sm" variant="ghost" disabled={i === c.gallery.length - 1} onClick={() => move(i, 1)} aria-label="Move later">→</Btn>
+                <Btn size="sm" variant="ghost" className="text-destructive" onClick={() => update((d) => void d.gallery.splice(i, 1))} aria-label="Remove">✕</Btn>
               </div>
             </div>
           ))}
@@ -357,16 +358,16 @@ function GiftsTab({ c, update }: TabProps) {
     <div className="space-y-6">
       <Card title="Gift registry">
         <div className="space-y-4">
-          <LField label="Message" multiline value={c.gifts.message} onChange={(v) => update((d) => void (d.gifts.message = v))} hint="Shown under the “Gift Registry” heading." />
+          <LField label="Message" multiline value={c.gifts.message} onChange={(v) => update((d) => void (d.gifts.message = v))} hint={'Shown under the "Gift Registry" heading.'} />
           <Toggle
-            label="Show accounts after tapping “Send a Gift”"
+            label={'Show accounts after tapping "Send a Gift"'}
             hint="Off: the account cards are always visible."
             checked={c.gifts.reveal}
             onChange={(v) => update((d) => void (d.gifts.reveal = v))}
           />
           <p className="rounded-lg bg-secondary px-3 py-2 text-sm text-muted-foreground">
             {shown === 0
-              ? "No account has a number yet. Guests who tap “Send a Gift” will see “Gift details will be shared here soon.”"
+              ? 'No account has a number yet. Guests who tap "Send a Gift" will see "Gift details will be shared here soon."'
               : `${shown} account${shown > 1 ? "s are" : " is"} shown on the site. Accounts without a number stay hidden.`}
           </p>
         </div>
@@ -418,7 +419,7 @@ function GiftsTab({ c, update }: TabProps) {
                       {!valid && <span className="mt-1 block text-xs text-destructive">Use digits, spaces and dashes only.</span>}
                     </Field>
                   </div>
-                  <LField label="Note (optional)" value={a.note} onChange={(v) => set({ ...a, note: v })} hint="e.g. branch name, or “Mobile money”." />
+                  <LField label="Note (optional)" value={a.note} onChange={(v) => set({ ...a, note: v })} hint={'e.g. branch name, or "Mobile money".'} />
                 </div>
                 <div className="rounded-xl bg-secondary/60 p-3">
                   <span className="mb-2 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">Preview</span>
@@ -450,7 +451,7 @@ function LocationsTab({ c, update }: TabProps) {
               <Field label="Map position" hint="Coordinates like 9.0300,38.7400 (right-click a place in Google Maps to copy them) or an address.">
                 <Input value={l.query} onChange={(e) => set({ ...l, query: e.target.value })} />
               </Field>
-              <Field label="Google Maps share link (optional)" hint="Opened when a guest taps “View on map”.">
+              <Field label="Google Maps share link (optional)" hint={'Opened when a guest taps "View on map".'}>
                 <Input value={l.url} onChange={(e) => set({ ...l, url: e.target.value })} placeholder="https://maps.app.goo.gl/…" />
               </Field>
             </>
@@ -602,43 +603,53 @@ export function ContentEditor() {
   return (
     <>
       <PageHeader
-        title="Site content"
-        subtitle="Everything guests see, in English, Amharic and Afaan Oromoo side by side. An empty translation shows the English text."
+        title="Site Content"
+        subtitle="Edit all visible content in English, Amharic, and Afaan Oromoo. An empty translation falls back to English."
         actions={
           <>
-            {dirty && <span className="text-sm text-amber-600 dark:text-amber-400">Unsaved changes</span>}
-            <Btn variant="secondary" disabled={!dirty || saving} onClick={() => setDraft(saved)}>Discard</Btn>
-            <Btn disabled={!dirty || saving} onClick={save}>{saving ? "Saving…" : "Save changes"}</Btn>
+            {dirty && (
+              <span className="rounded-lg bg-amber-500/15 px-3 py-1.5 text-sm font-medium text-amber-700 ring-1 ring-amber-500/20 dark:text-amber-300">
+                Unsaved changes
+              </span>
+            )}
+            <Btn variant="secondary" disabled={!dirty || saving} onClick={() => setDraft(saved)}>
+              Discard
+            </Btn>
+            <Btn disabled={!dirty || saving} onClick={save}>
+              {saving ? "Saving…" : "Save changes"}
+            </Btn>
           </>
         }
       />
-      {/* Phones: one native picker instead of ten tabs scrolling off-screen */}
-      <label className="mb-5 block sm:hidden">
-        <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">Section</span>
-        <select className={inputCls} value={tab} onChange={(e) => setTab(e.target.value)} aria-label="Section">
+
+      {/* Tab navigation */}
+      <div className="-mx-4 mb-6 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <div className="inline-flex gap-1.5 rounded-lg bg-secondary p-1">
           {tabs.map((t) => (
-            <option key={t.id} value={t.id}>
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTab(t.id)}
+              className={cx(
+                "whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium transition-all",
+                tab === t.id
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
               {t.label}
-            </option>
+            </button>
           ))}
-        </select>
-      </label>
-      <div className="mb-5 hidden gap-1 overflow-x-auto border-b border-border sm:flex">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setTab(t.id)}
-            className={cx("-mb-px min-h-10 whitespace-nowrap border-b-2 px-3 py-2 text-sm", tab === t.id ? "border-accent font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
-          >
-            {t.label}
-          </button>
-        ))}
+        </div>
       </div>
+
       {current.render({ c: draft, update })}
+
       {dirty && (
-        <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] mt-6 flex justify-end sm:bottom-4">
-          <Btn onClick={save} disabled={saving} className="w-full shadow-elegant sm:w-auto">{saving ? "Saving…" : "Save changes"}</Btn>
+        <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] mt-8 flex justify-end sm:bottom-6">
+          <Btn onClick={save} disabled={saving} className="w-full shadow-elegant sm:w-auto">
+            {saving ? "Saving…" : "Save changes"}
+          </Btn>
         </div>
       )}
     </>

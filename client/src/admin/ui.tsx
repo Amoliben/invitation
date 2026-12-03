@@ -42,19 +42,19 @@ export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
 export function Field({ label, hint, children, className }: { label: string; hint?: string; children: ReactNode; className?: string }) {
   return (
     <label className={cx("block", className)}>
-      <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</span>
+      <span className="mb-2 block text-sm font-medium text-foreground">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-xs text-muted-foreground">{hint}</span>}
+      {hint && <span className="mt-1.5 block text-sm leading-relaxed text-muted-foreground">{hint}</span>}
     </label>
   );
 }
 
 export function Card({ title, actions, children, className }: { title?: string; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cx("rounded-xl border border-border bg-card p-4 sm:p-5", className)}>
+    <section className={cx("rounded-xl border border-border bg-card p-5 shadow-sm sm:p-6", className)}>
       {(title || actions) && (
-        <div className="mb-4 flex items-center justify-between gap-3">
-          {title && <h2 className="font-sans text-base font-semibold text-foreground">{title}</h2>}
+        <div className="mb-5 flex items-center justify-between gap-4 border-b border-border pb-4">
+          {title && <h2 className="font-sans text-lg font-semibold tracking-tight text-foreground">{title}</h2>}
           {actions}
         </div>
       )}
@@ -65,10 +65,10 @@ export function Card({ title, actions, children, className }: { title?: string; 
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
       <div>
-        <h1 className="font-sans text-2xl font-semibold text-foreground">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
+        <h1 className="font-sans text-3xl font-semibold tracking-tight text-foreground">{title}</h1>
+        {subtitle && <p className="mt-2 text-base text-muted-foreground">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -94,18 +94,18 @@ export function Toggle({ checked, onChange, label, hint }: { checked: boolean; o
 
 export function Badge({ tone, children }: { tone: "green" | "amber" | "red" | "gray"; children: ReactNode }) {
   const tones = {
-    green: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-    amber: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
-    red: "bg-red-500/15 text-red-700 dark:text-red-300",
-    gray: "bg-secondary text-muted-foreground",
+    green: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/20",
+    amber: "bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/20",
+    red: "bg-red-500/15 text-red-700 dark:text-red-300 ring-1 ring-red-500/20",
+    gray: "bg-secondary text-muted-foreground ring-1 ring-border",
   };
-  return <span className={cx("inline-block rounded-full px-2 py-0.5 text-xs font-medium", tones[tone])}>{children}</span>;
+  return <span className={cx("inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold", tones[tone])}>{children}</span>;
 }
 
 export const statusTone = { approved: "green", pending: "amber", rejected: "red" } as const;
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <p className="py-10 text-center text-sm text-muted-foreground">{children}</p>;
+  return <p className="py-16 text-center text-sm text-muted-foreground">{children}</p>;
 }
 
 export function formatBytes(n: number) {

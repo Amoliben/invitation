@@ -31,19 +31,22 @@ export function Account() {
 
   return (
     <>
-      <PageHeader title="Account" subtitle={`Signed in as ${email}`} />
-      <Card title="Change password" className="max-w-md">
-        <form onSubmit={submit} className="space-y-3">
+      <PageHeader title="Account Settings" subtitle={`Signed in as ${email}`} />
+      <Card title="Change Password" className="max-w-lg">
+        <form onSubmit={submit} className="space-y-4">
           <Field label="Current password">
-            <Input type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required />
+            <Input type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required placeholder="Enter current password" />
           </Field>
-          <Field label="New password" hint="At least 8 characters.">
-            <Input type="password" autoComplete="new-password" minLength={8} value={next} onChange={(e) => setNext(e.target.value)} required />
+          <Field label="New password" hint="Must be at least 8 characters long.">
+            <Input type="password" autoComplete="new-password" minLength={8} value={next} onChange={(e) => setNext(e.target.value)} required placeholder="Enter new password" />
           </Field>
-          <Field label="Repeat new password">
-            <Input type="password" autoComplete="new-password" value={confirmNext} onChange={(e) => setConfirmNext(e.target.value)} required />
+          <Field label="Confirm new password">
+            <Input type="password" autoComplete="new-password" value={confirmNext} onChange={(e) => setConfirmNext(e.target.value)} required placeholder="Repeat new password" />
           </Field>
-          <Btn type="submit" disabled={busy}>{busy ? "Saving…" : "Change password"}</Btn>
+          <div className="flex gap-2 border-t border-border pt-4">
+            <Btn type="submit" disabled={busy}>{busy ? "Updating…" : "Change password"}</Btn>
+            <Btn type="button" variant="secondary" disabled={busy} onClick={() => { setCurrent(""); setNext(""); setConfirmNext(""); }}>Cancel</Btn>
+          </div>
         </form>
       </Card>
     </>

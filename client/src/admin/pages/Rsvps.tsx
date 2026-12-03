@@ -56,21 +56,21 @@ export function Rsvps() {
   return (
     <>
       <PageHeader
-        title="RSVPs & wishes"
-        subtitle={rows ? `${rows.length} responses shown · ${guests} guests attending` : undefined}
+        title="RSVPs & Wishes"
+        subtitle={rows ? `${rows.length} responses · ${guests} guests attending` : "Loading responses…"}
         actions={<Btn variant="secondary" onClick={exportCsv}>Export CSV</Btn>}
       />
       <Card>
-        <div className="mb-4 grid gap-2 sm:grid-cols-[1fr_auto_auto]">
-          <Input placeholder="Search name, phone or wish…" value={q} onChange={(e) => setQ(e.target.value)} />
-          <select className={inputCls} value={attending} onChange={(e) => setAttending(e.target.value)} aria-label="Attending">
-            <option value="">Everyone</option>
+        <div className="mb-5 grid gap-3 sm:grid-cols-[1fr_auto_auto]">
+          <Input placeholder="Search by name, phone, or message…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <select className={inputCls} value={attending} onChange={(e) => setAttending(e.target.value)} aria-label="Attending status">
+            <option value="">All attendees</option>
             <option value="yes">Attending</option>
             <option value="no">Declined</option>
           </select>
           <select className={inputCls} value={wish} onChange={(e) => setWish(e.target.value)} aria-label="Wish status">
             <option value="">Any wish status</option>
-            <option value="pending">Wish pending</option>
+            <option value="pending">Wish pending review</option>
             <option value="approved">Wish approved</option>
             <option value="rejected">Wish hidden</option>
           </select>
@@ -78,26 +78,32 @@ export function Rsvps() {
         {rows === null ? (
           <Empty>Loading…</Empty>
         ) : rows.length === 0 ? (
-          <Empty>No responses match.</Empty>
+          <Empty>No responses match your filters.</Empty>
         ) : (
           <ul className="divide-y divide-border">
             {rows.map((r) => (
-              <li key={r.id} className="grid gap-2 py-3 sm:grid-cols-[1fr_auto]">
+              <li key={r.id} className="grid gap-3 py-4 sm:grid-cols-[1fr_auto]">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">{r.name}</span>
-                    <Badge tone={r.attending === "yes" ? "green" : "gray"}>{r.attending === "yes" ? `Attending · ${r.guests}` : "Declined"}</Badge>
+                    <span className="text-base font-semibold">{r.name}</span>
+                    <Badge tone={r.attending === "yes" ? "green" : "gray"}>
+                      {r.attending === "yes" ? `Attending · ${r.guests} ${r.guests === 1 ? "person" : "people"}` : "Declined"}
+                    </Badge>
                     {r.wish && <Badge tone={statusTone[r.wishStatus]}>wish {r.wishStatus}</Badge>}
                   </div>
-                  {r.wish && <p className="mt-1 whitespace-pre-line break-words text-sm text-muted-foreground">“{r.wish}”</p>}
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  {r.wish && (
+                    <p className="mt-1.5 rounded-md bg-secondary/60 px-3 py-2 text-sm italic text-muted-foreground">
+                      "{r.wish}"
+                    </p>
+                  )}
+                  <p className="mt-1.5 text-xs text-muted-foreground">
                     {formatDate(r.createdAt)}
                     {r.phone && <> · <a href={`tel:${r.phone}`} className="hover:underline">{r.phone}</a></>}
                   </p>
                 </div>
-                <div className="flex flex-wrap items-start gap-1 sm:justify-end">
-                  {r.wish && r.wishStatus !== "approved" && <Btn size="sm" variant="secondary" onClick={() => setStatus(r, "approved")}>Show wish</Btn>}
-                  {r.wish && r.wishStatus !== "rejected" && <Btn size="sm" variant="secondary" onClick={() => setStatus(r, "rejected")}>Hide wish</Btn>}
+                <div className="flex flex-wrap items-start gap-1.5 sm:justify-end">
+                  {r.wish && r.wishStatus !== "approved" && <Btn size="sm" variant="secondary" onClick={() => setStatus(r, "approved")}>✓ Show wish</Btn>}
+                  {r.wish && r.wishStatus !== "rejected" && <Btn size="sm" variant="secondary" onClick={() => setStatus(r, "rejected")}>✕ Hide wish</Btn>}
                   <Btn size="sm" variant="ghost" className="text-destructive" onClick={() => remove(r)}>Delete</Btn>
                 </div>
               </li>

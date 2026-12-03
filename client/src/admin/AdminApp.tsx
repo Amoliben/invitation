@@ -21,7 +21,7 @@ const nav = [
   { to: "/admin/account", label: "Account", short: "Account", icon: UserCog },
 ];
 
-const headerBtn = "inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg px-2 text-sm text-muted-foreground transition-colors hover:text-foreground sm:min-h-9";
+const headerBtn = "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:min-h-9";
 
 function Shell() {
   const { email, ready, logout } = useAuth();
@@ -30,43 +30,49 @@ function Shell() {
   if (!email) return <Login />;
 
   return (
-    <div className="min-h-dvh bg-secondary/40 font-sans text-foreground">
-      <header className="sticky top-0 z-40 border-b border-border bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center gap-1 px-4 py-1.5 sm:gap-3 sm:py-3">
-          <span className="mr-auto font-display text-xl font-semibold text-primary">
-            Wedding <span className="font-script text-accent">admin</span>
-          </span>
+    <div className="min-h-dvh bg-secondary/30 font-sans text-foreground">
+      <header className="sticky top-0 z-40 border-b border-border bg-background/98 pt-[env(safe-area-inset-top)] shadow-sm backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2 sm:gap-3 sm:py-3">
+          <div className="mr-auto flex items-center gap-2">
+            <span className="font-display text-xl font-semibold text-primary">Wedding</span>
+            <span className="font-script text-2xl text-accent">&amp;</span>
+            <span className="text-sm font-medium text-muted-foreground">Admin Panel</span>
+          </div>
           <a href="/" target="_blank" rel="noreferrer" className={headerBtn} aria-label="View site (opens in a new tab)">
             <ExternalLink size={18} aria-hidden="true" />
-            <span className="hidden sm:inline">View site</span>
+            <span className="hidden sm:inline">View Site</span>
           </a>
           <button type="button" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} className={headerBtn} aria-label="Toggle dark mode">
             {theme === "dark" ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
           </button>
-          <span className="hidden px-2 text-sm text-muted-foreground md:inline">{email}</span>
-          <button type="button" onClick={logout} className={cx(headerBtn, "font-medium text-primary")} aria-label="Sign out">
+          <span className="hidden rounded-lg bg-secondary px-3 py-1.5 text-sm font-medium text-foreground md:inline">{email}</span>
+          <button type="button" onClick={logout} className={cx(headerBtn, "text-primary hover:text-primary")} aria-label="Sign out">
             <LogOut size={18} aria-hidden="true" />
-            <span className="hidden sm:inline">Sign out</span>
+            <span className="hidden sm:inline">Sign Out</span>
           </button>
         </div>
         {/* Tablet & desktop: tabs under the header */}
-        <nav className="mx-auto hidden max-w-7xl gap-1 overflow-x-auto px-4 pb-2 sm:flex" aria-label="Admin">
+        <nav className="mx-auto hidden max-w-7xl gap-1.5 overflow-x-auto px-4 pb-2 sm:flex" aria-label="Admin">
           {nav.map((n) => (
             <NavLink
               key={n.to}
               to={n.to}
               end={n.end}
               className={({ isActive }) =>
-                cx("whitespace-nowrap rounded-lg px-3 py-1.5 text-sm transition-colors", isActive ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground")
+                cx(
+                  "flex items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-colors",
+                  isActive ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                )
               }
             >
+              <n.icon size={16} aria-hidden="true" />
               {n.label}
             </NavLink>
           ))}
         </nav>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-5 sm:py-8">
+      <main className="mx-auto max-w-7xl px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 sm:py-10">
         <Routes>
           <Route index element={<Dashboard />} />
           <Route path="content" element={<ContentEditor />} />
@@ -80,7 +86,7 @@ function Shell() {
 
       {/* Phones: bottom tab bar, every page one thumb-tap away */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-border bg-background/98 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_12px_rgba(0,0,0,0.05)] backdrop-blur sm:hidden"
         aria-label="Admin"
       >
         {nav.map((n) => (
@@ -90,7 +96,7 @@ function Shell() {
             end={n.end}
             aria-label={n.label}
             className={({ isActive }) =>
-              cx("flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs transition-colors", isActive ? "font-semibold text-accent" : "text-muted-foreground")
+              cx("flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors", isActive ? "text-accent" : "text-muted-foreground")
             }
           >
             <n.icon size={20} aria-hidden="true" />

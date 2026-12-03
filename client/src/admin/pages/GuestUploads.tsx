@@ -49,27 +49,29 @@ export function GuestUploads() {
 
   return (
     <>
-      <PageHeader title="Guest uploads" subtitle="Photos and videos guests shared from the site. Approved items appear in the Guest Gallery." />
-      <div className="-mx-4 mb-4 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        {tabs.map((t) => (
-          <button
-            key={t}
-            type="button"
-            onClick={() => setTab(t)}
-            className={pillCls(tab === t)}
-          >
-            {t}
-          </button>
-        ))}
+      <PageHeader title="Guest Uploads" subtitle="Photos and videos shared by your guests. Approve items to show them in the Guest Gallery section." />
+      <div className="-mx-4 mb-5 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <div className="inline-flex gap-1 rounded-lg bg-secondary p-1">
+          {tabs.map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setTab(t)}
+              className={pillCls(tab === t)}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
       </div>
       {items === null ? (
         <Empty>Loading…</Empty>
       ) : items.length === 0 ? (
-        <Empty>Nothing here.</Empty>
+        <Empty>No uploads in this category.</Empty>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((u) => (
-            <figure key={u.id} className="overflow-hidden rounded-xl border border-border bg-card">
+            <figure key={u.id} className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
               {u.kind === "video" ? (
                 <video src={u.url} controls preload="metadata" className="aspect-square w-full bg-black object-contain" />
               ) : (
@@ -77,18 +79,19 @@ export function GuestUploads() {
                   <MediaThumb url={u.url} kind="image" className="aspect-square w-full" />
                 </a>
               )}
-              <figcaption className="space-y-1.5 p-3">
+              <figcaption className="space-y-2 p-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-sm font-medium">{u.sender || "Anonymous"}</span>
+                  <span className="truncate text-sm font-semibold">{u.sender || "Anonymous"}</span>
                   <Badge tone={statusTone[u.status]}>{u.status}</Badge>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  {u.kind} · {formatBytes(u.size)} · {formatDate(u.createdAt)}
+                  {u.kind} · {formatBytes(u.size)}
                 </p>
-                <div className="flex flex-wrap gap-1 pt-1">
-                  {u.status !== "approved" && <Btn size="sm" onClick={() => setStatus(u, "approved")}>Approve</Btn>}
-                  {u.status !== "rejected" && <Btn size="sm" variant="secondary" onClick={() => setStatus(u, "rejected")}>Reject</Btn>}
-                  <Btn size="sm" variant="secondary" onClick={() => toGallery(u)}>To gallery</Btn>
+                <p className="text-xs text-muted-foreground">{formatDate(u.createdAt)}</p>
+                <div className="flex flex-wrap gap-1.5 border-t border-border pt-2">
+                  {u.status !== "approved" && <Btn size="sm" onClick={() => setStatus(u, "approved")}>✓ Approve</Btn>}
+                  {u.status !== "rejected" && <Btn size="sm" variant="secondary" onClick={() => setStatus(u, "rejected")}>✕ Reject</Btn>}
+                  <Btn size="sm" variant="secondary" onClick={() => toGallery(u)}>→ To gallery</Btn>
                   <Btn size="sm" variant="ghost" className="text-destructive" onClick={() => remove(u)}>Delete</Btn>
                 </div>
               </figcaption>
