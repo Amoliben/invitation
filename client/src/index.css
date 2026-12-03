@@ -2,50 +2,63 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ===== Color palette — edit these to re-theme the whole site ===== */
+/* =====================================================================
+   "Champagne Editorial" — luxury wedding theme
+   Warm ivory stationery, espresso ink, champagne gold, dusty rose.
+   Edit these to re-theme the whole site.
+   ===================================================================== */
 :root {
-  --navy: oklch(30% 0.04 270);
-  --tan: oklch(78% 0.06 80);
-  --cream: oklch(98% 0.008 85);
+  /* Deep espresso (was navy) — dark sections & ink */
+  --navy: oklch(23% 0.028 52);
+  /* Champagne gold (was tan) — hairlines, ornaments, accents on dark */
+  --tan: oklch(78% 0.09 84);
+  /* Warm ivory (was cream) — text on dark */
+  --cream: oklch(96% 0.018 86);
 
-  --background: oklch(100% 0 0);
-  --foreground: oklch(26% 0.02 270);
-  --card: oklch(100% 0 0);
-  --popover: oklch(100% 0 0);
-  --primary: oklch(30% 0.03 270);
-  --primary-foreground: oklch(100% 0 0);
-  --secondary: oklch(97% 0.01 85);
-  --muted-foreground: oklch(52% 0.02 80);
-  --accent: oklch(74% 0.09 82);
-  --accent-foreground: oklch(26% 0.02 270);
-  --destructive: oklch(55% 0.2 27);
-  --border: oklch(93% 0.008 85);
-  --input: oklch(93% 0.008 85);
-  --ring: oklch(74% 0.09 82);
-  --gradient-hero: linear-gradient(180deg, oklch(22% 0.02 270 / 0.45) 0%, oklch(22% 0.02 270 / 0.35) 45%, oklch(20% 0.02 270 / 0.75) 100%);
+  --background: oklch(97.5% 0.011 85);
+  --foreground: oklch(27% 0.022 52);
+  --card: oklch(100% 0.005 85);
+  --popover: oklch(100% 0.005 85);
+  --primary: oklch(27% 0.022 52);
+  --primary-foreground: oklch(99% 0.004 85);
+  --secondary: oklch(94.8% 0.018 82);
+  --muted-foreground: oklch(50% 0.022 60);
+  /* Deep gold — text, keylines, icons on light */
+  --accent: oklch(60% 0.1 72);
+  --accent-foreground: oklch(24% 0.03 52);
+  /* Dusty rose — romantic secondary */
+  --rose: oklch(72% 0.055 25);
+  --destructive: oklch(55% 0.19 27);
+  --border: oklch(90.5% 0.014 80);
+  --input: oklch(90.5% 0.014 80);
+  --ring: oklch(60% 0.1 72);
+  --gradient-hero: linear-gradient(180deg, oklch(18% 0.02 52 / 0.42) 0%, oklch(20% 0.024 52 / 0.30) 45%, oklch(16% 0.02 52 / 0.78) 100%);
+  --gradient-gold: linear-gradient(120deg, oklch(66% 0.11 75), oklch(80% 0.08 86), oklch(66% 0.11 75));
 }
 
 .dark {
-  --navy: oklch(15% 0.04 268);
-  --background: oklch(20% 0.04 268);
-  --foreground: oklch(94% 0.02 80);
-  --card: oklch(25% 0.05 268);
-  --popover: oklch(25% 0.05 268);
-  --primary: oklch(72% 0.05 75);
-  --primary-foreground: oklch(22% 0.05 268);
-  --secondary: oklch(30% 0.05 268);
-  --muted-foreground: oklch(78% 0.03 75);
-  --accent: oklch(72% 0.05 75);
-  --accent-foreground: oklch(22% 0.05 268);
-  --border: oklch(100% 0 0 / 0.16);
-  --input: oklch(100% 0 0 / 0.18);
-  --ring: oklch(70% 0.08 75);
+  --navy: oklch(17% 0.022 52);
+  --background: oklch(18% 0.02 52);
+  --foreground: oklch(93% 0.018 82);
+  --card: oklch(22.5% 0.024 52);
+  --popover: oklch(22.5% 0.024 52);
+  --primary: oklch(84% 0.06 82);
+  --primary-foreground: oklch(19% 0.022 52);
+  --secondary: oklch(26% 0.024 52);
+  --muted-foreground: oklch(74% 0.026 72);
+  --accent: oklch(76% 0.088 82);
+  --accent-foreground: oklch(19% 0.022 52);
+  --rose: oklch(74% 0.06 25);
+  --border: oklch(100% 0 0 / 0.15);
+  --input: oklch(100% 0 0 / 0.17);
+  --ring: oklch(74% 0.08 80);
 }
 
 @theme inline {
   --color-navy: var(--navy);
   --color-tan: var(--tan);
   --color-cream: var(--cream);
+  --color-rose: var(--rose);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -65,8 +78,9 @@
   --font-body: "Jost", "Noto Sans Ethiopic", system-ui, sans-serif;
   --font-script: "Pinyon Script", "Noto Sans Ethiopic", cursive;
 
-  --shadow-soft: 0 12px 36px -16px oklch(50% 0.05 80 / 0.2);
-  --shadow-elegant: 0 24px 70px -28px oklch(50% 0.05 80 / 0.3);
+  --shadow-soft: 0 10px 34px -14px oklch(45% 0.05 60 / 0.22);
+  --shadow-elegant: 0 26px 68px -26px oklch(42% 0.05 60 / 0.34);
+  --shadow-gold: 0 14px 40px -14px oklch(62% 0.11 75 / 0.45);
 }
 
 @layer base {
@@ -94,6 +108,10 @@
   h1, h2, h3, h4 {
     font-family: var(--font-display);
   }
+  ::selection {
+    background: oklch(80% 0.09 84 / 0.55);
+    color: oklch(24% 0.03 52);
+  }
   /* Keyboard focus: a soft gold ring instead of the browser default */
   :focus-visible {
     outline: 2px solid var(--accent);
@@ -108,7 +126,78 @@
 }
 
 /* Keeps hero text readable on bright photos */
-.hero-text { text-shadow: 0 1px 2px oklch(15% 0.02 270 / 0.45), 0 4px 24px oklch(15% 0.02 270 / 0.35); }
+.hero-text { text-shadow: 0 1px 2px oklch(14% 0.02 52 / 0.5), 0 4px 26px oklch(14% 0.02 52 / 0.4); }
+
+/* ===== Signature motifs ===== */
+
+/* Arch-topped image (cathedral window) */
+.arch { border-radius: 999px 999px 14px 14px; }
+
+/* Thin gold keyline frame, slightly inset — used over photos */
+.keyline-frame { border: 1px solid oklch(80% 0.09 84 / 0.45); }
+
+/* Champagne-gradient text for select display headings */
+.text-gold {
+  background: var(--gradient-gold);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Small-caps editorial eyebrow */
+.eyebrow-caps {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+}
+
+/* Luxury button: gold gradient with a light-sweep on hover */
+.btn-gold {
+  position: relative;
+  overflow: hidden;
+  background: var(--gradient-gold);
+  background-size: 200% auto;
+  color: var(--accent-foreground);
+  box-shadow: var(--shadow-gold);
+  transition: background-position 0.6s ease, transform 0.3s ease;
+}
+.btn-gold:hover { background-position: right center; }
+.btn-gold::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, oklch(100% 0 0 / 0.45) 50%, transparent 60%);
+  transform: translateX(-120%);
+  transition: transform 0.7s ease;
+}
+.btn-gold:hover::after { transform: translateX(120%); }
+
+/* Fine stationery: double border card */
+.stationery {
+  position: relative;
+  border: 1px solid oklch(80% 0.09 84 / 0.55);
+}
+.stationery::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid oklch(80% 0.09 84 / 0.28);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Subtle paper grain on dark sections */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: radial-gradient(oklch(96% 0.018 86 / 0.045) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
 
 /* ===== Animations ===== */
 @keyframes float-slow {
@@ -123,19 +212,39 @@
   0%, 100% { transform: scaleY(0.3); }
   50% { transform: scaleY(1); }
 }
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
 
 .animate-float-slow { animation: float-slow 7s ease-in-out infinite; }
 .animate-marquee { animation: marquee var(--marquee-duration, 40s) linear infinite; }
 .marquee-paused:hover .animate-marquee { animation-play-state: paused; }
 .animate-eq { transform-origin: bottom; animation: eq 1.1s ease-in-out infinite; }
+.animate-twinkle { animation: twinkle 3.2s ease-in-out infinite; }
 
+/* Scroll reveal: fade + rise + soften, with optional stagger */
 .reveal {
   opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
+  transform: translateY(34px);
+  filter: blur(5px);
+  transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1), filter 1s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform, filter;
 }
-.reveal.is-visible { opacity: 1; transform: none; }
+.reveal.is-visible { opacity: 1; transform: none; filter: none; }
+.d1 { transition-delay: 0.12s; }
+.d2 { transition-delay: 0.24s; }
+.d3 { transition-delay: 0.36s; }
+.d4 { transition-delay: 0.48s; }
+/* Stagger inner cards when their parent Reveal is visible */
+.is-visible .d1, .is-visible.d1 { animation: fade-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both; }
+.is-visible .d2, .is-visible.d2 { animation: fade-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both; }
+.is-visible .d3, .is-visible.d3 { animation: fade-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.36s both; }
+.is-visible .d4, .is-visible.d4 { animation: fade-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.48s both; }
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
 
 /* Countdown digits fade/slide in when they change */
 @keyframes tick {
@@ -157,8 +266,20 @@
 }
 .lightbox-in { animation: lightbox-in 0.35s ease-out; }
 
+/* Elegant thin scrollbar to match the stationery mood */
+@media (pointer: fine) {
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--secondary); }
+  ::-webkit-scrollbar-thumb {
+    background: oklch(70% 0.07 78 / 0.7);
+    border-radius: 99px;
+    border: 3px solid var(--secondary);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1; transform: none; transition: none; }
-  .animate-float-slow, .animate-marquee, .animate-eq, .tick, .hero-zoom, .lightbox-in { animation: none; }
+  .reveal { opacity: 1; transform: none; filter: none; transition: none; }
+  .animate-float-slow, .animate-marquee, .animate-eq, .animate-twinkle, .tick, .hero-zoom, .lightbox-in { animation: none; }
+  .btn-gold::after { display: none; }
   html { scroll-behavior: auto; }
 }

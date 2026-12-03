@@ -161,22 +161,32 @@ export function Navbar() {
   }, []);
 
   return (
-    <header className={cx("fixed inset-x-0 top-0 z-50 transition-all duration-500", solid ? "bg-background/95 shadow-soft backdrop-blur-md" : "bg-transparent")}>
+    <header
+      className={cx(
+        "fixed inset-x-0 top-0 z-50 transition-all duration-500",
+        solid ? "border-b border-accent/20 bg-background/95 shadow-soft backdrop-blur-md" : "bg-transparent",
+      )}
+    >
       <nav className="flex w-full items-center gap-3 px-4 py-3 sm:gap-4 sm:px-8 sm:py-4 lg:gap-6 lg:px-12 2xl:px-16" aria-label={t("Primary navigation")}>
         <button
           type="button"
           onClick={() => go(ids.home)}
-          className={cx("inline-flex min-h-11 min-w-11 shrink-0 items-center font-display text-xl font-semibold tracking-wide transition-colors", solid ? "text-primary" : "text-cream")}
+          className={cx(
+            "inline-flex min-h-11 min-w-11 shrink-0 items-baseline gap-1.5 font-display text-xl font-semibold tracking-wide transition-colors",
+            solid ? "text-primary" : "text-cream",
+          )}
           aria-label={`${tl(content.couple.groom)} & ${tl(content.couple.bride)} — ${t("Home")}`}
         >
-          {tl(content.couple.groom)[0]} <span className="font-script text-accent">&amp;</span> {tl(content.couple.bride)[0]}
+          {tl(content.couple.groom)[0]}
+          <span className="font-script text-accent">&amp;</span>
+          {tl(content.couple.bride)[0]}
         </button>
 
         <DesktopLinks items={desktopItems} solid={solid} go={go} />
 
         {showRsvp && (
           <div className="hidden shrink-0 lg:block">
-            <Button size="sm" onClick={() => go(ids.rsvp)}>
+            <Button size="sm" onClick={() => go(ids.rsvp)} className="uppercase tracking-[0.15em]">
               {t("RSVP")}
             </Button>
           </div>
@@ -201,7 +211,7 @@ export function Navbar() {
       <div
         id="mobile-menu"
         inert={!open}
-        className={cx("grid transition-[grid-template-rows] duration-500 lg:hidden", open ? "grid-rows-[1fr] border-b border-border" : "grid-rows-[0fr]")}
+        className={cx("grid transition-[grid-template-rows] duration-500 lg:hidden", open ? "grid-rows-[1fr] border-b border-accent/20" : "grid-rows-[0fr]")}
       >
         <div className="overflow-hidden">
           <ul className="flex max-h-[calc(100dvh-4.5rem)] flex-col overflow-y-auto px-6 py-2 sm:grid sm:grid-cols-2 sm:gap-x-8 sm:px-8">
@@ -210,7 +220,7 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => go(item.id)}
-                  className="w-full border-b border-border/50 py-3.5 text-left text-base font-medium text-foreground transition-colors hover:text-accent"
+                  className="w-full border-b border-border/50 py-3.5 text-left font-display text-lg font-medium text-foreground transition-colors hover:text-accent"
                 >
                   {t(item.label)}
                 </button>

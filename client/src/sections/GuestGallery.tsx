@@ -37,23 +37,25 @@ function UploadForm() {
   }
 
   return (
-    <form onSubmit={submit} className="mt-5 grid gap-3 text-left">
+    <form onSubmit={submit} className="mt-6 grid gap-3.5 text-left">
       <input
         type="text"
         value={sender}
         onChange={(e) => setSender(e.target.value)}
         maxLength={80}
         placeholder={t("Your name (optional)")}
-        className="min-h-11 w-full rounded-xl border border-input bg-card px-4 py-2.5 text-base text-foreground outline-none focus:border-accent"
+        className="min-h-11 w-full rounded-xl border border-input bg-card px-4 py-2.5 text-base text-foreground outline-none transition-colors focus:border-accent"
       />
-      <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-accent/60 bg-card px-4 py-5 text-center text-sm text-muted-foreground transition-colors hover:bg-accent/5">
-        <UploadIcon size={26} className="text-accent" />
+      <label className="group flex cursor-pointer flex-col items-center justify-center gap-2.5 rounded-2xl border border-dashed border-accent/60 bg-card px-4 py-7 text-center text-sm text-muted-foreground transition-all duration-300 hover:border-accent hover:bg-accent/5">
+        <span className="grid h-12 w-12 place-items-center rounded-full border border-accent/40 bg-accent/10 text-accent transition-transform duration-300 group-hover:scale-110">
+          <UploadIcon size={22} />
+        </span>
         <span>{files.length ? `${files.length} ${t("files selected")}` : t("Choose photos or videos")}</span>
         <input ref={input} type="file" multiple accept="image/*,video/mp4,video/webm,video/quicktime" className="sr-only" onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, 10))} />
       </label>
       {progress !== null && (
         <div className="h-2 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
-          <div className="h-full bg-accent transition-[width]" style={{ width: `${progress * 100}%` }} />
+          <div className="h-full bg-gradient-to-r from-accent to-rose transition-[width]" style={{ width: `${progress * 100}%` }} />
         </div>
       )}
       {message && (
@@ -61,7 +63,7 @@ function UploadForm() {
           {message.text}
         </p>
       )}
-      <Button type="submit" variant="solid" disabled={!files.length || progress !== null} className="w-full uppercase tracking-wider">
+      <Button type="submit" variant="solid" disabled={!files.length || progress !== null} className="w-full uppercase tracking-[0.2em]">
         {progress !== null ? `${t("Uploading...")} ${Math.round(progress * 100)}%` : t("Upload")}
       </Button>
     </form>
@@ -96,10 +98,10 @@ export function GuestGallery() {
   return (
     <Section id={ids.guestGallery}>
       <SectionTitle eyebrow="Share the joy" title="Guest Gallery" subtitle="Captured a moment you love? Share your photos and videos with us." />
-      <Reveal className="mx-auto max-w-xl rounded-2xl border border-accent/40 bg-secondary/30 px-5 py-8 text-center sm:rounded-3xl sm:px-10 sm:py-10">
-        <p className="text-base font-medium text-primary sm:text-lg">{t("Share your photos")}</p>
+      <Reveal className="stationery mx-auto max-w-xl rounded-3xl bg-card px-5 py-9 text-center shadow-soft sm:px-10 sm:py-11">
+        <p className="eyebrow-caps text-accent">{t("Share your photos")}</p>
         <UploadForm />
-        <div className="mt-5 flex flex-col items-center gap-2.5 sm:flex-row sm:justify-center sm:gap-3">
+        <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
           <button type="button" onClick={() => setOpen(true)} className={pillClass}>
             {t("View all photos")}
           </button>
@@ -140,7 +142,7 @@ export function GuestGallery() {
                     <button
                       type="button"
                       onClick={() => downloadFile(p.url, `wedding-${p.id}${p.url.slice(p.url.lastIndexOf("."))}`)}
-                      className="min-h-11 shrink-0 rounded-full border border-accent px-4 text-xs font-semibold text-primary transition-colors hover:bg-accent/15 sm:text-sm"
+                      className="min-h-11 shrink-0 rounded-full border border-accent/70 px-4 text-xs font-semibold text-primary transition-colors hover:border-accent hover:bg-accent/10 sm:text-sm"
                     >
                       {t("Download")}
                     </button>

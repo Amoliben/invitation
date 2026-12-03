@@ -14,28 +14,29 @@ export function Closing() {
   return (
     <section id={ids.closing} className="relative isolate flex min-h-[85svh] items-center overflow-hidden bg-navy px-5 py-24 text-center text-cream sm:px-6">
       {c.closing.image && <Img src={c.closing.image} alt="" aria-hidden="true" className="absolute inset-0 -z-10 h-full w-full object-cover" />}
-      <div className="absolute inset-0 -z-10 bg-linear-to-b from-navy/55 via-navy/70 to-navy/90" aria-hidden="true" />
+      <div className="grain absolute inset-0 -z-10 bg-linear-to-b from-navy/55 via-navy/70 to-navy/92" aria-hidden="true" />
+      <div className="keyline-frame pointer-events-none absolute inset-4 m-auto hidden rounded-sm sm:block" aria-hidden="true" />
       <Reveal className="mx-auto max-w-2xl">
-        <span className="block text-4xl leading-none text-tan/60" aria-hidden="true">❦</span>
+        <span className="block text-3xl text-tan/70" aria-hidden="true">❦</span>
         <p className="mt-4 font-script text-3xl text-tan sm:text-4xl">{t("With love")}</p>
-        <h2 className="mt-3 font-display text-5xl font-medium leading-tight text-cream sm:text-7xl">
+        <h2 className="mt-3 font-display text-5xl font-medium leading-tight tracking-tight text-cream sm:text-7xl">
           {tl(c.couple.groom)} <span className="font-script text-tan">&amp;</span> {tl(c.couple.bride)}
         </h2>
-        <div className="mx-auto mt-6 flex max-w-xs items-center justify-center gap-3" aria-hidden="true">
-          <span className="h-px flex-1 bg-cream/40" />
-          <span className="text-tan">✦</span>
-          <span className="h-px flex-1 bg-cream/40" />
+        <div className="mx-auto mt-7 flex max-w-xs items-center justify-center gap-3" aria-hidden="true">
+          <span className="h-px flex-1 bg-gradient-to-r from-transparent to-cream/40" />
+          <span className="rotate-45 text-tan">◆</span>
+          <span className="h-px flex-1 bg-gradient-to-l from-transparent to-cream/40" />
         </div>
-        <p className="mt-6 text-xs uppercase tracking-[0.3em] text-cream/85 sm:text-sm">{tl(c.event.dateLabel)}</p>
-        {hasText(c.closing.message) && <p className="mx-auto mt-6 max-w-xl whitespace-pre-line break-words text-lg leading-relaxed text-cream/90 sm:text-xl">{tl(c.closing.message)}</p>}
+        <p className="mt-7 eyebrow-caps text-cream/85">{tl(c.event.dateLabel)}</p>
+        {hasText(c.closing.message) && <p className="mx-auto mt-7 max-w-xl whitespace-pre-line break-words text-lg leading-relaxed text-cream/90 sm:text-xl">{tl(c.closing.message)}</p>}
 
         {c.sections.rsvp && !c.rsvp.closed && (
-          <Button size="lg" onClick={() => scrollToId(ids.rsvp)} className="mt-9 uppercase tracking-wider shadow-elegant">
+          <Button size="lg" onClick={() => scrollToId(ids.rsvp)} className="mt-10 uppercase tracking-[0.2em]">
             {t("RSVP Now")}
           </Button>
         )}
-        <p className="mt-10 text-sm text-cream/75">{t("Share the invitation")}</p>
-        <ShareButtons light className="mt-3" />
+        <p className="mt-12 eyebrow-caps text-cream/60">{t("Share the invitation")}</p>
+        <ShareButtons light className="mt-4" />
       </Reveal>
     </section>
   );

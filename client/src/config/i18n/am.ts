@@ -28,6 +28,8 @@ export const am: Record<string, string> = {
   "Open invitation": "ግብዣውን ይክፈቱ",
   "We're getting married": "ልንጋባ ነው",
   "You are invited": "ተጋብዘዋል",
+  "The wedding of": "የ…ሠርግ",
+  "With hearts full of joy": "በደስታ ሞላ ልባችን",
 
   // Countdown
   "Counting down to": "በጉጉት እየጠበቅን",

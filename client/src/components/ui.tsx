@@ -3,11 +3,11 @@ import { cx, useInView } from "../lib/hooks";
 import { usePrefs } from "../lib/prefs";
 
 const variants = {
-  gold: "bg-linear-to-r from-accent to-tan text-accent-foreground shadow-soft hover:scale-105",
-  outline: "border border-accent text-primary hover:bg-accent/10",
+  gold: "btn-gold hover:scale-[1.03]",
+  outline: "border border-accent/70 text-primary hover:bg-accent/10 hover:border-accent",
   solid: "bg-primary text-primary-foreground hover:bg-primary/90",
 };
-const sizes = { sm: "px-5 py-2 text-sm", md: "px-6 py-2.5 text-sm", lg: "px-8 py-3.5 text-sm" };
+const sizes = { sm: "px-5 py-2 text-sm", md: "px-7 py-2.5 text-sm", lg: "px-9 py-3.5 text-sm" };
 
 export function Button({
   variant = "gold",
@@ -20,7 +20,7 @@ export function Button({
     <button
       type={type}
       className={cx(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-full font-semibold transition duration-300 disabled:pointer-events-none disabled:opacity-50",
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-full font-semibold tracking-wide transition duration-300 disabled:pointer-events-none disabled:opacity-50",
         variants[variant],
         sizes[size],
         className,
@@ -32,7 +32,7 @@ export function Button({
 
 /** Pill-shaped secondary button used for "See all", "View all" etc. */
 export const pillClass =
-  "inline-flex min-h-11 w-fit items-center justify-center rounded-full border border-accent bg-accent/10 px-5 py-2 text-xs font-semibold uppercase tracking-wider text-primary transition-colors hover:bg-accent/20 sm:px-6 sm:py-3 sm:text-sm";
+  "inline-flex min-h-11 w-fit items-center justify-center rounded-full border border-accent/60 bg-card px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-primary transition-all duration-300 hover:border-accent hover:bg-accent/10 hover:shadow-soft sm:px-7 sm:py-3 sm:text-xs";
 
 /** Fades/slides children in when scrolled into view. */
 export function Reveal({
@@ -50,7 +50,7 @@ export function Reveal({
   );
 }
 
-const tones = { default: "", muted: "bg-secondary/40", dark: "relative overflow-hidden bg-navy text-cream" };
+const tones = { default: "", muted: "bg-secondary/50", dark: "grain relative overflow-hidden bg-navy text-cream" };
 /** Container widths. Wider sections stretch further on large monitors; "3xl" stays narrow for reading. */
 const widths = {
   "3xl": "max-w-3xl",
@@ -76,10 +76,22 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section id={id} className={cx("scroll-mt-16 py-16 sm:py-24 2xl:py-32", !bleed && "px-5 sm:px-8 lg:px-12 2xl:px-16", tones[tone])}>
+    <section id={id} className={cx("relative scroll-mt-16 py-20 sm:py-28 2xl:py-36", !bleed && "px-5 sm:px-8 lg:px-12 2xl:px-16", tones[tone])}>
       {decoration}
       {bleed ? children : <div className={cx("relative mx-auto", widths[width])}>{children}</div>}
     </section>
+  );
+}
+
+/** A tiny diamond, the theme's signature separator. */
+export function Ornament({ className, light = false }: { className?: string; light?: boolean }) {
+  return (
+    <span className={cx("inline-flex items-center gap-2", className)} aria-hidden="true">
+      <span className={cx("h-px w-10", light ? "bg-tan/50" : "bg-accent/45")} />
+      <span className={cx("rotate-45", light ? "text-tan" : "text-accent")}>◆</span>
+      <span className="text-[0.6em] opacity-60 -rotate-45" style={{ color: "inherit" }}>◆</span>
+      <span className={cx("h-px w-10", light ? "bg-tan/50" : "bg-accent/45")} />
+    </span>
   );
 }
 
@@ -95,21 +107,16 @@ export function SectionTitle({
   light?: boolean;
 }) {
   const { t } = usePrefs();
-  const line = light ? "bg-tan/60" : "bg-accent/50";
   const accent = light ? "text-tan" : "text-accent";
   return (
-    <Reveal className="mx-auto mb-10 max-w-2xl text-center sm:mb-14 2xl:max-w-3xl">
-      {eyebrow && <p className={cx("font-script text-3xl sm:text-4xl", accent)}>{t(eyebrow)}</p>}
-      <h2 className={cx("mt-2 text-balance text-4xl font-medium tracking-tight sm:text-5xl", light ? "text-cream" : "text-primary")}>
+    <Reveal className="mx-auto mb-12 max-w-2xl text-center sm:mb-16 2xl:max-w-3xl">
+      {eyebrow && <p className={cx("eyebrow-caps", accent, "sm:text-xs")}>{t(eyebrow)}</p>}
+      <h2 className={cx("mt-3 text-balance font-display text-4xl font-medium leading-tight tracking-tight sm:text-5xl 2xl:text-6xl", light ? "text-cream" : "text-primary")}>
         {t(title)}
       </h2>
-      <div className="mx-auto mt-5 flex items-center justify-center gap-3" aria-hidden="true">
-        <span className={cx("h-px w-12", line)} />
-        <span className={cx("text-lg", accent)}>❧</span>
-        <span className={cx("h-px w-12", line)} />
-      </div>
+      <Ornament className="mx-auto mt-6 justify-center" light={light} />
       {subtitle && (
-        <p className={cx("mt-5 whitespace-pre-line text-base leading-relaxed sm:text-lg", light ? "text-cream/80" : "text-muted-foreground")}>
+        <p className={cx("mt-6 whitespace-pre-line text-base leading-relaxed text-pretty sm:text-lg", light ? "text-cream/75" : "text-muted-foreground")}>
           {t(subtitle)}
         </p>
       )}

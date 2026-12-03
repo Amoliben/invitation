@@ -23,19 +23,26 @@ export function Films() {
       <SectionTitle eyebrow="In motion" title="Our Films" subtitle="Some moments are best remembered in motion. Press play and relive them with us." light />
       <Reveal className={cx("mx-auto grid gap-6", films.length === 1 ? "max-w-3xl" : "max-w-5xl md:grid-cols-2")}>
         {films.map((f, i) => (
-          <button key={i} type="button" onClick={() => setPlaying(i)} className="group relative block w-full overflow-hidden rounded-3xl bg-black shadow-elegant" aria-label={`${t("Play")}: ${tl(f.title)}`}>
+          <button
+            key={i}
+            type="button"
+            onClick={() => setPlaying(i)}
+            className="group relative block w-full overflow-hidden rounded-3xl bg-black shadow-elegant ring-1 ring-cream/10 transition-shadow duration-500 hover:ring-tan/40"
+            aria-label={`${t("Play")}: ${tl(f.title)}`}
+          >
             {f.poster ? (
               <Img src={f.poster} sizes="(min-width: 768px) 768px, 100vw" alt="" className="aspect-video w-full object-cover transition-transform duration-700 group-hover:scale-105" />
             ) : (
               <video src={`${f.src}#t=0.5`} muted playsInline preload="metadata" className="aspect-video w-full object-cover" />
             )}
-            <span className="absolute inset-0 bg-navy/40 transition-colors group-hover:bg-navy/25" aria-hidden="true" />
-            <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 sm:gap-3">
-              <span className="grid h-14 w-14 place-items-center rounded-full bg-cream/90 text-navy shadow-lg transition-transform group-hover:scale-110 sm:h-16 sm:w-16">
-                <PlayIcon size={24} />
+            <span className="absolute inset-0 bg-navy/40 transition-colors duration-500 group-hover:bg-navy/25" aria-hidden="true" />
+            <span className="keyline-frame absolute inset-3 rounded-2xl opacity-0 transition-opacity duration-500 group-hover:opacity-100" aria-hidden="true" />
+            <span className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-4 sm:gap-4">
+              <span className="btn-gold grid h-14 w-14 place-items-center rounded-full text-accent-foreground transition-transform duration-500 group-hover:scale-110 sm:h-16 sm:w-16">
+                <PlayIcon size={22} />
               </span>
               <span className="font-display text-xl font-medium text-cream sm:text-2xl">{tl(f.title)}</span>
-              {hasText(f.label) && <span className="text-sm text-cream/70">{tl(f.label)}</span>}
+              {hasText(f.label) && <span className="eyebrow-caps text-cream/70">{tl(f.label)}</span>}
             </span>
           </button>
         ))}

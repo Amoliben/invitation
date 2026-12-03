@@ -24,21 +24,21 @@ export function Gifts() {
       {open ? (
         <>
           {accounts.length > 0 ? (
-            <div className="mx-auto flex max-w-3xl flex-wrap justify-center gap-4 sm:gap-6">
+            <div className="mx-auto flex max-w-3xl flex-wrap justify-center gap-5 sm:gap-6">
               {accounts.map((a, i) => (
-                <Reveal key={`${a.number}-${i}`} className={cx("w-full", accounts.length > 1 && "sm:w-[calc(50%-0.75rem)]")}>
+                <Reveal key={`${a.number}-${i}`} className={cx("w-full", ["", "d1", "d2"][i % 3], accounts.length > 1 && "sm:w-[calc(50%-0.75rem)]")}>
                   <GiftCard account={a} className="h-full" />
                 </Reveal>
               ))}
             </div>
           ) : (
-            <p className="mx-auto max-w-md rounded-2xl bg-card p-6 text-center text-muted-foreground shadow-soft">
+            <p className="stationery mx-auto max-w-md rounded-2xl bg-card p-8 text-center text-muted-foreground shadow-soft">
               {t("Gift details will be shared here soon.")}
             </p>
           )}
           {c.gifts.reveal && (
-            <div className="mt-5 flex justify-center">
-              <button type="button" onClick={() => setOpen(false)} className="min-h-11 text-sm text-muted-foreground underline-offset-4 hover:underline">
+            <div className="mt-6 flex justify-center">
+              <button type="button" onClick={() => setOpen(false)} className="min-h-11 text-sm text-muted-foreground underline-offset-4 hover:text-accent hover:underline">
                 {t("Hide details")}
               </button>
             </div>
@@ -46,7 +46,7 @@ export function Gifts() {
         </>
       ) : (
         <div className="flex justify-center">
-          <Button size="lg" onClick={() => setOpen(true)} className="uppercase tracking-wider">
+          <Button size="lg" onClick={() => setOpen(true)} className="uppercase tracking-[0.2em]">
             {t("Send a Gift")}
           </Button>
         </div>

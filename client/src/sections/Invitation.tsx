@@ -14,11 +14,15 @@ export function Invitation() {
   return (
     <Section id={ids.invitation} width="3xl">
       <Reveal className="text-center">
-        <h2 className="text-3xl text-primary sm:text-5xl">{t("Dear Family and Friends")}</h2>
+        <p className="eyebrow-caps text-accent">{t("With hearts full of joy")}</p>
+        <h2 className="mt-3 font-display text-4xl font-medium leading-tight text-primary sm:text-5xl">{t("Dear Family and Friends")}</h2>
         {hasText(inv.verse) && (
           <>
-            <blockquote className="mt-6 whitespace-pre-line text-sm italic leading-7 text-muted-foreground sm:mt-8 sm:text-base sm:leading-8">“{tl(inv.verse)}”</blockquote>
-            <p className="mt-4 font-display text-lg text-foreground sm:mt-6 sm:text-xl">{tl(inv.verseRef)}</p>
+            <blockquote className="relative mx-auto mt-8 max-w-xl whitespace-pre-line font-display text-lg italic leading-8 text-foreground/85 sm:mt-10 sm:text-xl sm:leading-9">
+              <span className="pointer-events-none absolute -left-6 -top-4 font-display text-6xl text-accent/25 sm:-left-8" aria-hidden="true">“</span>
+              {tl(inv.verse)}
+            </blockquote>
+            <p className="mt-4 eyebrow-caps text-accent sm:mt-6">{tl(inv.verseRef)}</p>
           </>
         )}
         <p className="mt-8 text-sm leading-7 text-muted-foreground sm:mt-10 sm:text-base sm:leading-8">
@@ -38,9 +42,10 @@ export function Invitation() {
           </p>
         )}
         <p className={p}>{t("We would be honored to have you share this special day with us.")}</p>
-        <div className="mx-auto mt-8 flex w-fit items-center sm:mt-10" aria-hidden="true">
-          <span className="h-8 w-8 rounded-full border-[3px] border-accent" />
-          <span className="-ml-3 h-8 w-8 rounded-full border-[3px] border-tan" />
+        <div className="mt-10 flex flex-col items-center gap-1 sm:mt-12" aria-hidden="true">
+          <span className="rotate-45 text-accent">◆</span>
+          <span className="h-10 w-px bg-gradient-to-b from-accent/60 to-rose/40" />
+          <span className="-rotate-45 text-rose text-sm">✿</span>
         </div>
       </Reveal>
     </Section>

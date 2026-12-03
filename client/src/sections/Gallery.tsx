@@ -37,22 +37,22 @@ export function Gallery() {
             key={item.url}
             type="button"
             onClick={() => setActive(i)}
-            className="group relative mb-3 block min-h-28 w-full break-inside-avoid overflow-hidden rounded-xl bg-secondary/40 shadow-soft sm:mb-4 sm:rounded-2xl"
+            className="group relative mb-3 block min-h-28 w-full break-inside-avoid overflow-hidden rounded-xl bg-secondary/50 shadow-soft transition-shadow duration-500 hover:shadow-elegant sm:mb-4 sm:rounded-2xl"
             aria-label={`${t("Open image")}: ${alt(i)}`}
           >
             {item.kind === "video" ? (
               <video src={`${item.url}#t=0.5`} muted playsInline preload="metadata" className="block h-auto w-full" />
             ) : (
-              <Img src={item.url} sizes="(min-width: 1536px) 20vw, (min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw" alt={alt(i)} className="block h-auto w-full transition-transform duration-700 group-hover:scale-105" />
+              <Img src={item.url} sizes="(min-width: 1536px) 20vw, (min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw" alt={alt(i)} className="block h-auto w-full transition-transform duration-700 group-hover:scale-[1.06]" />
             )}
-            <span className="absolute inset-0 flex items-center justify-center bg-navy/0 transition-colors group-hover:bg-navy/30" aria-hidden="true">
+            <span className="absolute inset-0 flex items-center justify-center bg-navy/0 transition-all duration-500 group-hover:bg-navy/35" aria-hidden="true">
               {item.kind === "video" ? (
-                <span className="grid h-12 w-12 place-items-center rounded-full bg-cream/90 text-navy">
+                <span className="grid h-12 w-12 scale-75 place-items-center rounded-full bg-cream/90 text-navy opacity-0 transition-all duration-500 group-hover:scale-100 group-hover:opacity-100">
                   <PlayIcon size={20} />
                 </span>
               ) : (
-                <span className="scale-0 text-cream transition-transform duration-300 group-hover:scale-100">
-                  <ZoomIcon size={32} />
+                <span className="grid scale-75 place-items-center rounded-full p-2 text-cream opacity-0 transition-all duration-500 group-hover:scale-100 group-hover:opacity-100">
+                  <ZoomIcon size={30} />
                 </span>
               )}
             </span>
@@ -60,7 +60,7 @@ export function Gallery() {
         ))}
       </Reveal>
       {canExpand && (
-        <div className="mt-6 flex justify-center sm:mt-8">
+        <div className="mt-8 flex justify-center sm:mt-10">
           <button type="button" onClick={toggle} aria-expanded={expanded} className={pillClass}>
             {expanded ? t("Show less") : `${t("See all photos")} (${items.length})`}
           </button>
@@ -78,7 +78,7 @@ export function PhotoMarquee() {
   const photos = c.gallery.filter((g) => g.kind === "image");
   if (photos.length === 0) return null;
   return (
-    <section className="marquee-paused overflow-hidden bg-secondary/40 py-8 sm:py-10" aria-label={t("Photo marquee")}>
+    <section className="marquee-paused overflow-hidden bg-secondary/50 py-10 sm:py-14" aria-label={t("Photo marquee")}>
       <div className="flex w-max animate-marquee" style={{ "--marquee-duration": `${Math.max(photos.length * 3, 30)}s` } as React.CSSProperties}>
         {[0, 1].map((copy) => (
           <div key={copy} className="flex gap-3 pr-3 sm:gap-4 sm:pr-4" aria-hidden={copy === 1 || undefined}>

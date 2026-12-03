@@ -29,6 +29,8 @@ export const om: Record<string, string> = {
   "Open invitation": "Affeerraa Banaa",
   "We're getting married": "Gaa'ela dhaabbachuuf jirra",
   "You are invited": "Affeeramtaniittu",
+  "The wedding of": "Gaa'ela",
+  "With hearts full of joy": "Kolee dhiiggaa gammachuudhaan",
 
   // Countdown
   "Counting down to": "Hawwiidhaan eegaa jirra",

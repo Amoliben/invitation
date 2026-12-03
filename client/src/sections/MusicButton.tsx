@@ -15,13 +15,13 @@ export function MusicButton({ music }: { music: Music }) {
         aria-label={label}
         title={label}
         className={cx(
-          "group relative grid h-14 w-14 place-items-center rounded-full border shadow-elegant backdrop-blur-md transition-all duration-300 hover:scale-105",
+          "group relative grid h-14 w-14 place-items-center rounded-full border shadow-elegant backdrop-blur-md transition-all duration-500 hover:scale-105",
           music.playing
-            ? "border-transparent bg-linear-to-br from-accent to-tan text-accent-foreground"
-            : "border-border bg-background/85 text-foreground hover:border-accent hover:text-accent",
+            ? "btn-gold border-transparent"
+            : "border-accent/50 bg-background/85 text-foreground hover:border-accent hover:text-accent",
         )}
       >
-        {music.playing && <span className="absolute inset-0 animate-ping rounded-full bg-accent/25 motion-reduce:animate-none" aria-hidden="true" />}
+        {music.playing && <span className="absolute inset-0 animate-ping rounded-full bg-accent/20 motion-reduce:animate-none" aria-hidden="true" />}
         {music.playing ? (
           <span className="relative flex h-5 items-end gap-[3px]" aria-hidden="true">
             {[0, 1, 2, 3].map((i) => (

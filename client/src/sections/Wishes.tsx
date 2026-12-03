@@ -11,8 +11,8 @@ const MIN_CARDS = 8;
 
 function WishCard({ name, text }: { name: string; text: string }) {
   return (
-    <figure className="flex h-52 w-64 shrink-0 flex-col justify-between overflow-hidden rounded-2xl bg-card p-5 shadow-soft sm:h-56 sm:w-80 sm:p-6">
-      <span className="font-display text-4xl leading-none text-accent/50" aria-hidden="true">“</span>
+    <figure className="stationery flex h-52 w-64 shrink-0 flex-col justify-between overflow-hidden rounded-2xl bg-card p-5 shadow-soft transition-shadow duration-500 hover:shadow-elegant sm:h-56 sm:w-80 sm:p-6">
+      <span className="font-display text-4xl leading-none text-rose/50" aria-hidden="true">“</span>
       <blockquote className="-mt-3 line-clamp-3 break-words text-sm leading-relaxed text-muted-foreground">{text}</blockquote>
       <figcaption className="mt-4 truncate font-script text-2xl text-primary">{name}</figcaption>
     </figure>
@@ -76,7 +76,7 @@ export function Wishes() {
               ))}
             </div>
           </div>
-          <div className="mt-7 flex justify-center px-5 sm:mt-9">
+          <div className="mt-8 flex justify-center px-5 sm:mt-10">
             <button type="button" onClick={() => setOpen(true)} className={pillClass}>
               {t("View all wishes")} ({wishes.length})
             </button>
@@ -86,15 +86,15 @@ export function Wishes() {
 
       {open && (
         <Modal label={t("All wishes")} onClose={close} overlayClassName="bg-black/85">
-          <div className="max-h-[88svh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-background p-4 sm:p-6">
-            <h3 className="mb-4 pr-8 font-display text-xl font-medium text-primary sm:text-2xl">
+          <div className="max-h-[88svh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-background p-5 sm:p-8">
+            <h3 className="mb-6 pr-8 font-display text-xl font-medium text-primary sm:text-2xl">
               {t("All wishes")} ({wishes.length})
             </h3>
             <div className="divide-y divide-border">
               {wishes.map((w, i) => (
-                <article key={`${w.id}-${i}`} className="py-4 sm:py-5">
+                <article key={`${w.id}-${i}`} className="py-5 sm:py-6">
                   <h4 className="break-words font-script text-2xl text-primary">{w.name}</h4>
-                  <p className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-muted-foreground sm:text-base">{w.text}</p>
+                  <p className="mt-1.5 whitespace-pre-line break-words text-sm leading-relaxed text-muted-foreground sm:text-base">{w.text}</p>
                 </article>
               ))}
             </div>
