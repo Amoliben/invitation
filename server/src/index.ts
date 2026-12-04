@@ -14,6 +14,7 @@ import { headTags, injectHead, seoInfo, siteDataTag, baseUrl } from "./lib/seo.t
 import { adminRouter } from "./routes/admin/index.ts";
 import { publicRouter } from "./routes/public.ts";
 import { registerRouter } from "./routes/register.ts";
+import { superAdminRouter } from "./routes/superAdmin.ts";
 
 const app = express();
 app.disable("x-powered-by");
@@ -62,6 +63,7 @@ app.use(
 // ---- API: registration & payment (global, no slug) ----
 app.use("/api", express.json({ limit: "2mb" }));
 app.use("/api", registerRouter);
+app.use("/api/super", superAdminRouter);
 
 // ---- API: slug-scoped ----
 app.use("/api/:slug", publicRouter);

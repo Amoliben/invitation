@@ -52,8 +52,15 @@ export async function getWeddingById(id: number): Promise<{ id: number; slug: st
 }
 
 export async function listWeddings() {
-  return many<{ id: number; slug: string; status: string; created_at: string; updated_at: string }>(
-    "SELECT id, slug, status, created_at, updated_at FROM weddings ORDER BY created_at DESC",
+  return many<{
+    id: number; slug: string; status: string;
+    owner_name: string; owner_email: string; owner_phone: string;
+    sub_status: string; sub_paid_at: string | null;
+    created_at: string; updated_at: string;
+  }>(
+    `SELECT id, slug, status, owner_name, owner_email, owner_phone,
+            sub_status, sub_paid_at, created_at, updated_at
+     FROM weddings ORDER BY created_at DESC`,
   );
 }
 
