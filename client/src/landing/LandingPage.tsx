@@ -328,11 +328,11 @@ export default function LandingPage() {
               disabled={busy}
               className="w-full rounded-full bg-accent py-4 text-sm font-semibold text-background transition hover:opacity-90 disabled:opacity-30"
             >
-              {busy ? "Redirecting…" : "Pay with Chapa →"}
+              {busy ? "Activating…" : "Activate my site →"}
             </button>
 
             <p className="text-xs text-primary/30">
-              Secure payment powered by Chapa. After payment you'll be taken to your admin panel.
+              Your invitation site will be activated immediately.
             </p>
           </div>
         )}

@@ -71,7 +71,7 @@ export function PaymentGate({ slug, token }: { slug: string; token: string }) {
           disabled={busy}
           className="w-full rounded-full bg-accent py-4 text-sm font-semibold text-background transition hover:opacity-90 disabled:opacity-30"
         >
-          {busy ? "Redirecting to Chapa…" : "Pay 10,000 ETB with Chapa →"}
+          {busy ? "Activating…" : "Activate my wedding site →"}
         </button>
 
         <button onClick={logout} className="text-xs text-primary/30 hover:text-primary/60 transition">
@@ -79,7 +79,7 @@ export function PaymentGate({ slug, token }: { slug: string; token: string }) {
         </button>
 
         <p className="text-xs text-primary/30">
-          Secure payment powered by Chapa.
+          Your site will be activated immediately.
         </p>
       </div>
     </main>
