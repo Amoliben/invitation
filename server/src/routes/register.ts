@@ -17,7 +17,51 @@ import { rateLimit } from "../middleware/rateLimit.ts";
 
 export const registerRouter = Router();
 
-// ── Slug helpers ────────────────────────────────────────────────────────────
+// ── Unified login endpoint ───────────────────────────────────────────────────
+// POST /api/login  → { token, redirect }
+
+const loginLimit = rateLimit({ windowMs: 15 * 60e3, max: 15, message: "Too many sign-in attempts. Try again later." });
+
+registerRouter.post("/login", loginLimit, handle(async (req, res) => {
+  const email    = str(req.body?.email,    200, "Email").toLowerCase();
+  const password = typeof req.body?.password === "string" ? req.body.password : "";
+
+  if (!email || !email.includes("@")) throw new HttpError(400, "Please enter a valid email.");
+  if (!password) throw new HttpError(400, "Please enter your password.");
+
+  const user = await one<{
+    id: number; email: string; password_hash: string;
+    token_version: number; wedding_id: number | null;
+  }>("SELECT id, email, password_hash, token_version, wedding_id FROM users WHERE email = $1", [email]);
+
+  // Always run password check to avoid timing attacks
+  const { verifyPassword, DUMMY_HASH } = await import("../lib/auth.ts");
+  const ok = verifyPassword(password, user?.password_hash ?? DUMMY_HASH);
+  if (!user || !ok) throw new HttpError(401, "Wrong email or password.");
+
+  const { createToken } = await import("../lib/auth.ts");
+  const token = createToken(user.id, user.token_version);
+
+  // Determine redirect target
+  let redirect: string;
+  let subscriptionRequired = false;
+
+  if (user.wedding_id === null) {
+    // Super admin
+    redirect = "/super";
+  } else {
+    const wedding = await one<{ slug: string; sub_status: string }>(
+      "SELECT slug, sub_status FROM weddings WHERE id = $1",
+      [user.wedding_id],
+    );
+    if (!wedding) throw new HttpError(500, "Account has no associated wedding.");
+    redirect = `/${wedding.slug}/admin`;
+    subscriptionRequired = wedding.sub_status !== "paid";
+    if (subscriptionRequired) redirect = `/${wedding.slug}/admin`; // payment gate will show
+  }
+
+  res.json({ token, redirect, subscriptionRequired });
+}));
 
 function toSlug(groom: string, bride: string): string {
   const clean = (s: string) =>

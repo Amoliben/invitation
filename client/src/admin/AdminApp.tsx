@@ -7,7 +7,6 @@ import { Account } from "./pages/Account";
 import { ContentEditor } from "./pages/ContentEditor";
 import { Dashboard } from "./pages/Dashboard";
 import { GuestUploads } from "./pages/GuestUploads";
-import { Login } from "./pages/Login";
 import { MediaLibrary } from "./pages/MediaLibrary";
 import { Rsvps } from "./pages/Rsvps";
 import { ToastProvider } from "./ui";
@@ -17,7 +16,11 @@ function Shell() {
   const { email, ready, logout, slug, subscriptionRequired, tokenValue } = useAuth();
   const { theme, setTheme } = usePrefs();
   if (!ready) return null;
-  if (!email) return <Login />;
+  if (!email) {
+    // Redirect to unified login page
+    window.location.replace(`/login?from=${slug}`);
+    return null;
+  }
   // Payment gate — show before the full admin shell
   if (subscriptionRequired) return <PaymentGate slug={slug} token={tokenValue} />;
 

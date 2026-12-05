@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { PrefsProvider } from "./lib/prefs";
 import SiteApp from "./site/SiteApp";
 import LandingPage from "./landing/LandingPage";
+import LoginPage from "./landing/LoginPage";
 import SuperAdmin from "./superadmin/SuperAdmin";
 import "@fontsource/cormorant-garamond/400.css";
 import "@fontsource/cormorant-garamond/500.css";
@@ -27,6 +28,9 @@ createRoot(document.getElementById("root")!).render(
         <Routes>
           {/* Landing page */}
           <Route path="/" element={<LandingPage />} />
+
+          {/* Unified login */}
+          <Route path="/login" element={<LoginPage />} />
 
           {/* Super admin */}
           <Route path="/super/*" element={<SuperAdmin />} />
