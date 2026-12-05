@@ -188,7 +188,7 @@ async function chapaInitialize(wedding: { id: number; slug: string; owner_email:
 async function chapaVerify(txRef: string): Promise<{ success: boolean; data: unknown }> {
   const r = await fetch(`${config.chapaBaseUrl}/transaction/verify/${txRef}`, {
     headers: { Authorization: `Bearer ${config.chapaSecretKey}` },
-    signal: AbortSignal.timeout(10000),
+    signal: AbortSignal.timeout(30000),
   });
   const data = await r.json() as { status: string; data?: { status: string } };
   const success = data.status === "success" && data.data?.status === "success";
@@ -293,26 +293,23 @@ registerRouter.get("/:slug/pay/callback", handle(async (req, res) => {
       );
       console.log(`[chapa] transaction already success — wedding marked paid`);
     } else {
-      try {
-        const { success, data } = await chapaVerify(trxRef);
-        console.log(`[chapa] verify result: success=${success}`, JSON.stringify(data).slice(0, 300));
-        if (success) {
-          await activateWedding(trxRef, data);
-          console.log(`[chapa] activated wedding for slug=${slug}`);
-        } else {
-          // Chapa verify can lag a moment after the redirect — retry once after 3s
-          await new Promise(r => setTimeout(r, 3000));
-          const retry = await chapaVerify(trxRef);
-          if (retry.success) {
-            await activateWedding(trxRef, retry.data);
-            console.log(`[chapa] activated wedding on retry for slug=${slug}`);
-          } else {
-            console.log(`[chapa] verify still not success for ${trxRef}`);
+      // Chapa verify can lag right after the redirect — try up to 4 times
+      let activated = false;
+      for (let attempt = 1; attempt <= 4 && !activated; attempt++) {
+        try {
+          const { success, data } = await chapaVerify(trxRef);
+          console.log(`[chapa] verify attempt ${attempt}: success=${success}`, JSON.stringify(data).slice(0, 300));
+          if (success) {
+            await activateWedding(trxRef, data);
+            activated = true;
+            console.log(`[chapa] activated wedding for slug=${slug}`);
           }
+        } catch (err) {
+          console.error(`[chapa] verify attempt ${attempt} failed:`, err instanceof Error ? err.message : err);
         }
-      } catch (err) {
-        console.error("[chapa] callback verify error:", err);
+        if (!activated && attempt < 4) await new Promise(r => setTimeout(r, 3000));
       }
+      if (!activated) console.log(`[chapa] could not verify ${trxRef} — webhook will retry`);
     }
   }
 
