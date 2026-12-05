@@ -153,8 +153,8 @@ async function chapaInitialize(wedding: { id: number; slug: string; owner_email:
     callback_url: callbackUrl,
     return_url: returnUrl,
     customization: {
-      title: "Wedding Invitation — Lifetime Access",
-      description: `One-time payment for ${wedding.owner_name}'s wedding invitation site at invite.jiruutech.com/${wedding.slug}`,
+      title: "Wedding Invite",
+      description: "Lifetime access to wedding site",
     },
     meta: { slug: wedding.slug },
   };
@@ -166,9 +166,13 @@ async function chapaInitialize(wedding: { id: number; slug: string; owner_email:
     signal: AbortSignal.timeout(15000),
   });
 
-  const data = await chapaRes.json() as { status: string; data?: { checkout_url: string }; message?: string };
+  const data = await chapaRes.json() as { status: string; data?: { checkout_url: string }; message?: unknown };
   if (data.status !== "success" || !data.data?.checkout_url) {
-    throw new HttpError(502, `Chapa error: ${data.message ?? "Could not initiate payment."}`);
+    const msg = typeof data.message === "string"
+      ? data.message
+      : JSON.stringify(data.message ?? data);
+    console.error("[chapa] initialize failed:", JSON.stringify(data));
+    throw new HttpError(502, `Chapa error: ${msg}`);
   }
 
   // Record pending transaction
