@@ -4,6 +4,7 @@ import { NavLink, Navigate, Route, Routes } from "react-router-dom";
 import { cx } from "../lib/hooks";
 import { usePrefs } from "../lib/prefs";
 import { AuthProvider, useAuth } from "./auth";
+import { tokenStore } from "../lib/api";
 import { Account } from "./pages/Account";
 import { ContentEditor } from "./pages/ContentEditor";
 import { Dashboard } from "./pages/Dashboard";
@@ -122,7 +123,7 @@ function Shell() {
     window.location.replace(`/login?from=${slug}`);
     return null;
   }
-  if (subscriptionRequired) return <PaymentGate slug={slug} token={tokenValue} />;
+  if (subscriptionRequired) return <PaymentGate slug={slug} token={tokenStore.get() ?? tokenValue} />;
 
   const base = `/${slug}/admin`;
 

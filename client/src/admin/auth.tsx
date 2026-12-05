@@ -75,6 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     logout,
     replaceToken,
     setSubscriptionPaid,
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [email, ready, slug, subscriptionRequired, login, logout, replaceToken, setSubscriptionPaid]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
