@@ -140,8 +140,8 @@ try {
   process.exit(1);
 }
 
-const server = app.listen(config.port, () => {
-  console.log(`[server] http://localhost:${config.port}`);
+const server = app.listen(config.port, "127.0.0.1", () => {
+  console.log(`[server] http://127.0.0.1:${config.port}`);
   backfillVariants().catch((err) => console.warn("[images] backfill failed:", err));
 });
 
