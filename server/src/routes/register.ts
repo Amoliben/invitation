@@ -296,13 +296,15 @@ registerRouter.get("/:slug/pay/callback", handle(async (req, res) => {
 // ── Chapa webhook (POST) ──────────────────────────────────────────────────────
 
 registerRouter.post("/pay/webhook", handle(async (req, res) => {
-  // Verify signature
-  if (config.chapaSecretKey) {
-    const sig = req.headers["x-chapa-signature"] as string | undefined
-      || req.headers["chapa-signature"] as string | undefined;
+  // Signature verification only if a dedicated webhook secret is configured.
+  // (Chapa signs the payload with the secret you set in the dashboard.
+  //  Without one, security comes from re-verifying via the API below.)
+  const webhookSecret = process.env.CHAPA_WEBHOOK_SECRET;
+  if (webhookSecret) {
+    const sig = (req.headers["x-chapa-signature"] ?? req.headers["chapa-signature"]) as string | undefined;
     if (sig) {
       const expected = crypto
-        .createHmac("sha256", config.chapaSecretKey)
+        .createHmac("sha256", webhookSecret)
         .update(JSON.stringify(req.body))
         .digest("hex");
       if (sig !== expected) {
