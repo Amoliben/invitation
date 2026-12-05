@@ -40,7 +40,7 @@ export const requireAdmin = handle(async (req, res, next) => {
       res.status(403).json({ error: "Access denied." });
       return;
     }
-    // Allow payment-related paths through even if unpaid
+    // Allow auth routes and payment routes through even if unpaid
     const isPayPath = req.path.startsWith("/pay") || req.path.startsWith("/auth");
     if (wedding.sub_status !== "paid" && !isPayPath) {
       res.status(402).json({ error: "subscription_required", slug });

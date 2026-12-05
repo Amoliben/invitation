@@ -263,16 +263,33 @@ registerRouter.get("/:slug/pay/callback", handle(async (req, res) => {
   const trxRef = typeof req.query.trx_ref === "string" ? req.query.trx_ref : "";
   const status  = typeof req.query.status  === "string" ? req.query.status  : "";
 
-  if (trxRef && status === "success") {
+  console.log(`[chapa] callback for ${slug}: trx_ref=${trxRef} status=${status}`);
+
+  if (trxRef) {
     try {
       const { success, data } = await chapaVerify(trxRef);
+      console.log(`[chapa] verify result: success=${success}`, JSON.stringify(data).slice(0, 200));
       if (success) {
         await activateWedding(trxRef, data);
+        console.log(`[chapa] activated wedding for slug=${slug}`);
+      } else {
+        // Even if verify says not success, check if we already have a successful tx
+        const existing = await one<{ status: string }>(
+          "SELECT status FROM chapa_transactions WHERE tx_ref = $1", [trxRef]
+        );
+        console.log(`[chapa] existing tx status=${existing?.status}`);
       }
-    } catch { /* verification failed — still redirect, webhook will catch it */ }
+    } catch (err) {
+      console.error("[chapa] callback verify error:", err);
+    }
   }
 
-  // Always redirect to admin — the payment gate will re-check status
+  // Check if wedding is now paid before redirecting
+  const wedding = await one<{ sub_status: string }>(
+    "SELECT sub_status FROM weddings WHERE slug = $1", [slug]
+  );
+  console.log(`[chapa] wedding sub_status after callback: ${wedding?.sub_status}`);
+
   res.redirect(`/${slug}/admin`);
 }));
 

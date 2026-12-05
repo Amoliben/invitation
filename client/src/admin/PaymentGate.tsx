@@ -28,6 +28,7 @@ export function PaymentGate({ slug, token }: { slug: string; token: string }) {
     setError("");
     try {
       const r = await initPay(slug, token);
+      // Use hard redirect to force a fresh auth context load
       window.location.href = r.checkoutUrl;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Activation failed.");

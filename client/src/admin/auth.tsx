@@ -31,19 +31,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setUnauthorizedHandler(logout);
     if (!tokenStore.get()) { setReady(true); return; }
-    adminApi
-      .me(slug)
-      .then((u) => setEmail(u.email))
-      .catch((e) => {
-        if (e instanceof ApiError && e.status === 402) {
-          // Logged in but subscription unpaid
-          setEmail("pending");
-          setSubscriptionRequired(true);
-        } else {
-          tokenStore.set(null);
-        }
-      })
-      .finally(() => setReady(true));
+
+    let attempts = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const check = () => {
+      adminApi
+        .me(slug)
+        .then((u) => {
+          setEmail(u.email);
+          setSubscriptionRequired(false);
+          setReady(true);
+        })
+        .catch((e) => {
+          if (e instanceof ApiError && e.status === 402) {
+            // Payment may have just completed via Chapa callback/webhook —
+            // poll the status a few times before showing the payment gate.
+            if (attempts < 5) {
+              attempts++;
+              timer = setTimeout(async () => {
+                try {
+                  const r = await fetch(`/api/${slug}/pay/status`);
+                  const s = await r.json();
+                  if (s.status === "paid") { check(); return; }
+                } catch { /* ignore */ }
+                timer = setTimeout(check, 1500);
+              }, 1500);
+              return;
+            }
+            setEmail("pending");
+            setSubscriptionRequired(true);
+            setReady(true);
+          } else {
+            tokenStore.set(null);
+            setReady(true);
+          }
+        });
+    };
+
+    check();
+    return () => clearTimeout(timer);
   }, [logout, slug]);
 
   const login = useCallback(async (e: string, p: string) => {
