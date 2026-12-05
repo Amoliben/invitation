@@ -260,33 +260,64 @@ registerRouter.get("/:slug/pay/status", handle(async (req, res) => {
 
 registerRouter.get("/:slug/pay/callback", handle(async (req, res) => {
   const { slug } = req.params;
-  const trxRef = typeof req.query.trx_ref === "string" ? req.query.trx_ref : "";
+  let trxRef = typeof req.query.trx_ref === "string" ? req.query.trx_ref : "";
   const status  = typeof req.query.status  === "string" ? req.query.status  : "";
 
   console.log(`[chapa] callback for ${slug}: trx_ref=${trxRef} status=${status}`);
 
-  if (trxRef) {
-    try {
-      const { success, data } = await chapaVerify(trxRef);
-      console.log(`[chapa] verify result: success=${success}`, JSON.stringify(data).slice(0, 200));
-      if (success) {
-        await activateWedding(trxRef, data);
-        console.log(`[chapa] activated wedding for slug=${slug}`);
-      } else {
-        // Even if verify says not success, check if we already have a successful tx
-        const existing = await one<{ status: string }>(
-          "SELECT status FROM chapa_transactions WHERE tx_ref = $1", [trxRef]
-        );
-        console.log(`[chapa] existing tx status=${existing?.status}`);
-      }
-    } catch (err) {
-      console.error("[chapa] callback verify error:", err);
+  // Chapa sometimes redirects to return_url with no query params.
+  // Fall back to the most recent transaction for this wedding.
+  if (!trxRef) {
+    const row = await one<{ tx_ref: string; status: string }>(
+      `SELECT t.tx_ref, t.status FROM chapa_transactions t
+       JOIN weddings w ON w.id = t.wedding_id
+       WHERE w.slug = $1 ORDER BY t.created_at DESC LIMIT 1`,
+      [slug],
+    );
+    if (row) {
+      trxRef = row.tx_ref;
+      console.log(`[chapa] no trx_ref in callback — using latest tx ${trxRef} (${row.status})`);
     }
   }
 
-  // Check if wedding is now paid before redirecting
+  if (trxRef) {
+    // If the transaction is already recorded as success, just make sure the wedding is paid
+    const existing = await one<{ status: string }>(
+      "SELECT status FROM chapa_transactions WHERE tx_ref = $1", [trxRef],
+    );
+    if (existing?.status === "success") {
+      await exec(
+        `UPDATE weddings SET sub_status = 'paid', sub_paid_at = now()
+         WHERE id = (SELECT wedding_id FROM chapa_transactions WHERE tx_ref = $1)`,
+        [trxRef],
+      );
+      console.log(`[chapa] transaction already success — wedding marked paid`);
+    } else {
+      try {
+        const { success, data } = await chapaVerify(trxRef);
+        console.log(`[chapa] verify result: success=${success}`, JSON.stringify(data).slice(0, 300));
+        if (success) {
+          await activateWedding(trxRef, data);
+          console.log(`[chapa] activated wedding for slug=${slug}`);
+        } else {
+          // Chapa verify can lag a moment after the redirect — retry once after 3s
+          await new Promise(r => setTimeout(r, 3000));
+          const retry = await chapaVerify(trxRef);
+          if (retry.success) {
+            await activateWedding(trxRef, retry.data);
+            console.log(`[chapa] activated wedding on retry for slug=${slug}`);
+          } else {
+            console.log(`[chapa] verify still not success for ${trxRef}`);
+          }
+        }
+      } catch (err) {
+        console.error("[chapa] callback verify error:", err);
+      }
+    }
+  }
+
   const wedding = await one<{ sub_status: string }>(
-    "SELECT sub_status FROM weddings WHERE slug = $1", [slug]
+    "SELECT sub_status FROM weddings WHERE slug = $1", [slug],
   );
   console.log(`[chapa] wedding sub_status after callback: ${wedding?.sub_status}`);
 
@@ -335,3 +366,10 @@ registerRouter.post("/pay/webhook", handle(async (req, res) => {
 
   res.status(200).json({ received: true });
 }));
+
+
+
+
+
+
+
