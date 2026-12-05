@@ -1,12 +1,14 @@
 /**
- * Public registration & payment flow.
+ * Registration & Chapa payment flow.
  *
  *   POST /api/register              — create wedding + owner user
  *   GET  /api/register/check-slug   — check slug availability
- *   POST /api/:slug/pay/init        — activate subscription (bypass Chapa for now)
- *   GET  /api/:slug/pay/status      — check payment status
- *   POST /api/pay/webhook           — Chapa webhook (for future use)
+ *   POST /api/:slug/pay/init        — initiate Chapa payment → returns checkout_url
+ *   GET  /api/:slug/pay/status      — check subscription status
+ *   POST /api/pay/webhook           — Chapa webhook (verify & activate)
+ *   GET  /api/:slug/pay/callback    — Chapa return_url callback (verify & redirect)
  */
+import crypto from "node:crypto";
 import { Router } from "express";
 import { config } from "../config.ts";
 import { exec, one } from "../db/index.ts";
@@ -17,51 +19,7 @@ import { rateLimit } from "../middleware/rateLimit.ts";
 
 export const registerRouter = Router();
 
-// ── Unified login endpoint ───────────────────────────────────────────────────
-// POST /api/login  → { token, redirect }
-
-const loginLimit = rateLimit({ windowMs: 15 * 60e3, max: 15, message: "Too many sign-in attempts. Try again later." });
-
-registerRouter.post("/login", loginLimit, handle(async (req, res) => {
-  const email    = str(req.body?.email,    200, "Email").toLowerCase();
-  const password = typeof req.body?.password === "string" ? req.body.password : "";
-
-  if (!email || !email.includes("@")) throw new HttpError(400, "Please enter a valid email.");
-  if (!password) throw new HttpError(400, "Please enter your password.");
-
-  const user = await one<{
-    id: number; email: string; password_hash: string;
-    token_version: number; wedding_id: number | null;
-  }>("SELECT id, email, password_hash, token_version, wedding_id FROM users WHERE email = $1", [email]);
-
-  // Always run password check to avoid timing attacks
-  const { verifyPassword, DUMMY_HASH } = await import("../lib/auth.ts");
-  const ok = verifyPassword(password, user?.password_hash ?? DUMMY_HASH);
-  if (!user || !ok) throw new HttpError(401, "Wrong email or password.");
-
-  const { createToken } = await import("../lib/auth.ts");
-  const token = createToken(user.id, user.token_version);
-
-  // Determine redirect target
-  let redirect: string;
-  let subscriptionRequired = false;
-
-  if (user.wedding_id === null) {
-    // Super admin
-    redirect = "/super";
-  } else {
-    const wedding = await one<{ slug: string; sub_status: string }>(
-      "SELECT slug, sub_status FROM weddings WHERE id = $1",
-      [user.wedding_id],
-    );
-    if (!wedding) throw new HttpError(500, "Account has no associated wedding.");
-    redirect = `/${wedding.slug}/admin`;
-    subscriptionRequired = wedding.sub_status !== "paid";
-    if (subscriptionRequired) redirect = `/${wedding.slug}/admin`; // payment gate will show
-  }
-
-  res.json({ token, redirect, subscriptionRequired });
-}));
+// ── Slug helpers ─────────────────────────────────────────────────────────────
 
 function toSlug(groom: string, bride: string): string {
   const clean = (s: string) =>
@@ -108,20 +66,14 @@ registerRouter.post("/register", registerLimit, handle(async (req, res) => {
   );
 
   const user = await one<{ id: number; token_version: number }>(
-    "SELECT id, token_version FROM users WHERE email = $1",
-    [email],
+    "SELECT id, token_version FROM users WHERE email = $1", [email],
   );
   const token = createToken(user!.id, user!.token_version);
 
-  res.status(201).json({
-    token,
-    slug: wedding!.slug,
-    link: `/${wedding!.slug}`,
-    subscriptionRequired: true,
-  });
+  res.status(201).json({ token, slug: wedding!.slug, link: `/${wedding!.slug}`, subscriptionRequired: true });
 }));
 
-// ── Slug availability check ──────────────────────────────────────────────────
+// ── Slug availability ────────────────────────────────────────────────────────
 
 registerRouter.get("/register/check-slug", handle(async (req, res) => {
   const groom = typeof req.query.groom === "string" ? req.query.groom : "";
@@ -135,41 +87,161 @@ registerRouter.get("/register/check-slug", handle(async (req, res) => {
   }
 }));
 
-// ── Activate subscription (bypass Chapa — mark as paid immediately) ──────────
+// ── Unified login ─────────────────────────────────────────────────────────────
+
+const loginLimit = rateLimit({ windowMs: 15 * 60e3, max: 15, message: "Too many sign-in attempts." });
+
+registerRouter.post("/login", loginLimit, handle(async (req, res) => {
+  const email    = str(req.body?.email,    200, "Email").toLowerCase();
+  const password = typeof req.body?.password === "string" ? req.body.password : "";
+
+  if (!email || !email.includes("@")) throw new HttpError(400, "Please enter a valid email.");
+  if (!password) throw new HttpError(400, "Please enter your password.");
+
+  const { verifyPassword, DUMMY_HASH, createToken: ct } = await import("../lib/auth.ts");
+  const user = await one<{ id: number; email: string; password_hash: string; token_version: number; wedding_id: number | null }>(
+    "SELECT id, email, password_hash, token_version, wedding_id FROM users WHERE email = $1", [email],
+  );
+
+  const ok = verifyPassword(password, user?.password_hash ?? DUMMY_HASH);
+  if (!user || !ok) throw new HttpError(401, "Wrong email or password.");
+
+  const token = ct(user.id, user.token_version);
+  let redirect: string;
+  let subscriptionRequired = false;
+
+  if (user.wedding_id === null) {
+    redirect = "/super";
+  } else {
+    const wedding = await one<{ slug: string; sub_status: string }>(
+      "SELECT slug, sub_status FROM weddings WHERE id = $1", [user.wedding_id],
+    );
+    if (!wedding) throw new HttpError(500, "Account has no associated wedding.");
+    redirect = `/${wedding.slug}/admin`;
+    subscriptionRequired = wedding.sub_status !== "paid";
+  }
+
+  res.json({ token, redirect, subscriptionRequired });
+}));
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function normalisePhone(raw: string): string {
+  // Chapa requires 09xxxxxxxx format (10 digits)
+  const digits = raw.replace(/\D/g, "");
+  if (digits.startsWith("251") && digits.length === 12) return "0" + digits.slice(3);
+  if (digits.startsWith("9") && digits.length === 9) return "0" + digits;
+  return digits.slice(0, 10);
+}
+
+async function chapaInitialize(wedding: { id: number; slug: string; owner_email: string; owner_name: string; owner_phone: string }, baseUrl: string) {
+  const txRef = `inv-${wedding.slug}-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
+  const callbackUrl = `${baseUrl}/api/pay/webhook`;
+  const returnUrl   = `${baseUrl}/api/${wedding.slug}/pay/callback`;
+
+  const [firstName, ...lastParts] = wedding.owner_name.split(" ");
+  const phone = normalisePhone(wedding.owner_phone);
+
+  const body = {
+    amount: String(config.subscriptionAmount),
+    currency: config.subscriptionCurrency,
+    email: wedding.owner_email,
+    first_name: firstName || wedding.owner_name,
+    last_name: lastParts.join(" ") || "—",
+    phone_number: phone || "0900000000",
+    tx_ref: txRef,
+    callback_url: callbackUrl,
+    return_url: returnUrl,
+    customization: {
+      title: "Wedding Invitation — Lifetime Access",
+      description: `One-time payment for ${wedding.owner_name}'s wedding invitation site at invite.jiruutech.com/${wedding.slug}`,
+    },
+    meta: { slug: wedding.slug },
+  };
+
+  const chapaRes = await fetch(`${config.chapaBaseUrl}/transaction/initialize`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${config.chapaSecretKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(15000),
+  });
+
+  const data = await chapaRes.json() as { status: string; data?: { checkout_url: string }; message?: string };
+  if (data.status !== "success" || !data.data?.checkout_url) {
+    throw new HttpError(502, `Chapa error: ${data.message ?? "Could not initiate payment."}`);
+  }
+
+  // Record pending transaction
+  await exec(
+    `INSERT INTO chapa_transactions (wedding_id, tx_ref, amount, currency)
+     VALUES ($1, $2, $3, $4) ON CONFLICT (tx_ref) DO NOTHING`,
+    [wedding.id, txRef, config.subscriptionAmount, config.subscriptionCurrency],
+  );
+
+  return { checkoutUrl: data.data.checkout_url, txRef };
+}
+
+async function chapaVerify(txRef: string): Promise<{ success: boolean; data: unknown }> {
+  const r = await fetch(`${config.chapaBaseUrl}/transaction/verify/${txRef}`, {
+    headers: { Authorization: `Bearer ${config.chapaSecretKey}` },
+    signal: AbortSignal.timeout(10000),
+  });
+  const data = await r.json() as { status: string; data?: { status: string } };
+  const success = data.status === "success" && data.data?.status === "success";
+  return { success, data };
+}
+
+async function activateWedding(txRef: string, chapaData: unknown) {
+  await exec(
+    "UPDATE chapa_transactions SET status = 'success', chapa_data = $1::jsonb, updated_at = now() WHERE tx_ref = $2",
+    [JSON.stringify(chapaData), txRef],
+  );
+  await exec(
+    `UPDATE weddings SET sub_status = 'paid', sub_paid_at = now()
+     WHERE id = (SELECT wedding_id FROM chapa_transactions WHERE tx_ref = $1)`,
+    [txRef],
+  );
+}
+
+// ── Initiate payment ──────────────────────────────────────────────────────────
 
 registerRouter.post("/:slug/pay/init", handle(async (req, res) => {
   const { slug } = req.params;
-  const wedding = await one<{ id: number; sub_status: string }>(
-    "SELECT id, sub_status FROM weddings WHERE slug = $1",
-    [slug],
+  const wedding = await one<{ id: number; owner_email: string; owner_name: string; owner_phone: string; sub_status: string }>(
+    "SELECT id, owner_email, owner_name, owner_phone, sub_status FROM weddings WHERE slug = $1", [slug],
   );
   if (!wedding) throw new HttpError(404, "Wedding not found.");
 
-  // Already paid — just redirect
   if (wedding.sub_status === "paid") {
     res.json({ checkoutUrl: `/${slug}/admin`, txRef: "already-paid" });
     return;
   }
 
-  const txRef = `inv-${slug}-${Date.now()}`;
+  const baseUrl = config.publicUrl || `${req.protocol}://${req.get("host")}`;
 
-  // Record transaction as successful immediately
-  await exec(
-    `INSERT INTO chapa_transactions (wedding_id, tx_ref, amount, currency, status)
-     VALUES ($1, $2, $3, $4, 'success')`,
-    [wedding.id, txRef, config.subscriptionAmount, config.subscriptionCurrency],
-  );
+  // Dev mode: no real Chapa key — bypass and activate immediately
+  if (!config.chapaSecretKey || config.chapaSecretKey.includes("your-chapa") || config.chapaSecretKey === "") {
+    const txRef = `dev-${slug}-${Date.now()}`;
+    await exec(
+      `INSERT INTO chapa_transactions (wedding_id, tx_ref, amount, currency, status)
+       VALUES ($1, $2, $3, $4, 'success') ON CONFLICT (tx_ref) DO NOTHING`,
+      [wedding.id, txRef, config.subscriptionAmount, config.subscriptionCurrency],
+    );
+    await exec("UPDATE weddings SET sub_status = 'paid', sub_paid_at = now() WHERE id = $1", [wedding.id]);
+    res.json({ checkoutUrl: `/${slug}/admin`, txRef });
+    return;
+  }
 
-  // Activate subscription
-  await exec(
-    "UPDATE weddings SET sub_status = 'paid', sub_paid_at = now() WHERE id = $1",
-    [wedding.id],
-  );
-
-  res.json({ checkoutUrl: `/${slug}/admin`, txRef });
+  try {
+    const result = await chapaInitialize({ ...wedding, slug }, baseUrl);
+    res.json(result);
+  } catch (err) {
+    if (err instanceof HttpError) throw err;
+    throw new HttpError(502, "Could not connect to Chapa. Please try again.");
+  }
 }));
 
-// ── Payment status check ─────────────────────────────────────────────────────
+// ── Payment status ────────────────────────────────────────────────────────────
 
 registerRouter.get("/:slug/pay/status", handle(async (req, res) => {
   const { slug } = req.params;
@@ -178,9 +250,65 @@ registerRouter.get("/:slug/pay/status", handle(async (req, res) => {
   res.json({ status: wedding.sub_status });
 }));
 
-// ── Chapa webhook (placeholder for future use) ───────────────────────────────
+// ── Chapa return_url callback (GET after payment) ────────────────────────────
+// Chapa sends GET /:slug/pay/callback?trx_ref=...&status=...
+// We verify then redirect to the admin panel.
+
+registerRouter.get("/:slug/pay/callback", handle(async (req, res) => {
+  const { slug } = req.params;
+  const trxRef = typeof req.query.trx_ref === "string" ? req.query.trx_ref : "";
+  const status  = typeof req.query.status  === "string" ? req.query.status  : "";
+
+  if (trxRef && status === "success") {
+    try {
+      const { success, data } = await chapaVerify(trxRef);
+      if (success) {
+        await activateWedding(trxRef, data);
+      }
+    } catch { /* verification failed — still redirect, webhook will catch it */ }
+  }
+
+  // Always redirect to admin — the payment gate will re-check status
+  res.redirect(`/${slug}/admin`);
+}));
+
+// ── Chapa webhook (POST) ──────────────────────────────────────────────────────
 
 registerRouter.post("/pay/webhook", handle(async (req, res) => {
-  // Will be implemented when Chapa integration is re-enabled
+  // Verify signature
+  if (config.chapaSecretKey) {
+    const sig = req.headers["x-chapa-signature"] as string | undefined
+      || req.headers["chapa-signature"] as string | undefined;
+    if (sig) {
+      const expected = crypto
+        .createHmac("sha256", config.chapaSecretKey)
+        .update(JSON.stringify(req.body))
+        .digest("hex");
+      if (sig !== expected) {
+        res.status(400).json({ error: "Invalid signature" });
+        return;
+      }
+    }
+  }
+
+  const txRef  = req.body?.tx_ref  as string | undefined;
+  const event  = req.body?.event   as string | undefined;
+  const status = req.body?.status  as string | undefined;
+
+  if (!txRef) { res.status(200).json({ received: true }); return; }
+
+  if (event === "charge.success" || status === "success") {
+    try {
+      const { success, data } = await chapaVerify(txRef);
+      if (success) await activateWedding(txRef, data);
+    } catch { /* log but don't fail — return 200 so Chapa doesn't retry */ }
+  } else {
+    // Mark transaction as failed
+    await exec(
+      "UPDATE chapa_transactions SET status = 'failed', updated_at = now() WHERE tx_ref = $1",
+      [txRef],
+    ).catch(() => {});
+  }
+
   res.status(200).json({ received: true });
 }));
