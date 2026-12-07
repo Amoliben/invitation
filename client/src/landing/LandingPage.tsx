@@ -148,6 +148,20 @@ function StepDot({ n, cur }: { n: Step; cur: Step }) {
   );
 }
 
+function LangNav({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
+  return (
+    <div className="flex items-center gap-0.5 rounded-full border border-accent/20 bg-accent/5 p-0.5">
+      {(["en", "am", "om"] as Lang[]).map(l => (
+        <button key={l} onClick={() => setLang(l)}
+          className={cls("rounded-full px-2.5 py-1 text-xs font-medium transition-all duration-200",
+            lang === l ? "bg-accent text-background shadow-sm" : "text-primary/40 hover:text-primary")}>
+          {l === "en" ? "EN" : l === "am" ? "አማ" : "ORM"}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 // ── Main ──────────────────────────────────────────────────────────────────────
 
 export default function LandingPage() {
@@ -159,6 +173,7 @@ export default function LandingPage() {
   const [errs, setErrs] = useState<Partial<FD & { submit: string }>>({});
   const [busy, setBusy] = useState(false);
   const [token, setToken] = useState(""); const [copied, setCopied] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const t = T[lang];
 
   useEffect(() => { localStorage.setItem(LANG_KEY, lang); }, [lang]);
@@ -212,32 +227,68 @@ export default function LandingPage() {
 
   const link = `${typeof window !== "undefined" ? window.location.origin : ""}/${slug}`;
 
-  // Language switcher (nav only)
-  const LangNav = () => (
-    <div className="flex items-center gap-0.5 rounded-full border border-accent/20 bg-accent/5 p-0.5">
-      {(["en", "am", "om"] as Lang[]).map(l => (
-        <button key={l} onClick={() => setLang(l)}
-          className={cls("rounded-full px-2.5 py-1 text-xs font-medium transition-all duration-200",
-            lang === l ? "bg-accent text-background shadow-sm" : "text-primary/40 hover:text-primary")}>
-          {l === "en" ? "EN" : l === "am" ? "አማ" : "ORM"}
-        </button>
-      ))}
-    </div>
+  // ── Shared Navbar ─────────────────────────────────────────────────────────
+
+  const Navbar = ({ onBack }: { onBack?: () => void }) => (
+    <header className="sticky top-0 z-50 border-b border-accent/15 bg-background/95 backdrop-blur">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-3.5">
+        {/* Logo / Back */}
+        {onBack ? (
+          <button onClick={onBack} className="flex items-center gap-1.5 font-display text-base text-primary/40 hover:text-primary transition">
+            <span className="text-xs">←</span> Wedding Invitations
+          </button>
+        ) : (
+          <span className="font-display text-lg tracking-wide">Wedding Invitations</span>
+        )}
+
+        {/* Desktop right side */}
+        <div className="hidden items-center gap-3 sm:flex">
+          <LangNav lang={lang} setLang={setLang} />
+          <a href="/login" className="text-sm text-primary/45 hover:text-primary transition">{t.nav_signin}</a>
+          <button onClick={() => setMode("register")}
+            className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-background transition hover:opacity-90">
+            {t.nav_cta}
+          </button>
+        </div>
+
+        {/* Mobile: lang + hamburger */}
+        <div className="flex items-center gap-2 sm:hidden">
+          <LangNav lang={lang} setLang={setLang} />
+          <button onClick={() => setMenuOpen(o => !o)}
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-accent/20 text-primary/60 transition hover:border-accent/40 hover:text-primary"
+            aria-label="Menu">
+            {menuOpen ? (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            ) : (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile drawer */}
+      {menuOpen && (
+        <div className="border-t border-accent/12 bg-background/98 px-5 py-4 sm:hidden">
+          <div className="flex flex-col gap-3">
+            <a href="/login" onClick={() => setMenuOpen(false)}
+              className="rounded-2xl border border-accent/20 py-3 text-center text-sm font-medium text-primary/60 transition hover:border-accent/40 hover:text-primary">
+              {t.nav_signin}
+            </a>
+            <button onClick={() => { setMenuOpen(false); setMode("register"); }}
+              className="rounded-2xl bg-accent py-3 text-sm font-semibold text-background transition hover:opacity-90">
+              {t.nav_cta}
+            </button>
+          </div>
+        </div>
+      )}
+    </header>
   );
 
   // ── Registration form ─────────────────────────────────────────────────────
 
   if (mode === "register") return (
     <div className="min-h-dvh bg-background text-primary font-body">
-      {/* Nav */}
-      <header className="sticky top-0 z-50 border-b border-accent/15 bg-background/95 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-3.5">
-          <button onClick={() => setMode("hero")} className="font-display text-lg text-primary/50 hover:text-primary transition">
-            ← Wedding Invitations
-          </button>
-          <LangNav />
-        </div>
-      </header>
+      <Navbar onBack={() => setMode("hero")} />
 
       <div className="mx-auto flex max-w-md flex-col items-center px-5 py-14">
         {/* Steps */}
@@ -398,21 +449,7 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-dvh bg-background text-primary font-body overflow-x-hidden">
-
-      {/* Navbar */}
-      <header className="sticky top-0 z-50 border-b border-accent/15 bg-background/95 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-3.5">
-          <span className="font-display text-xl tracking-wide">Wedding Invitations</span>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <LangNav />
-            <a href="/login" className="hidden text-sm text-primary/45 hover:text-primary transition sm:inline">{t.nav_signin}</a>
-            <button onClick={() => setMode("register")}
-              className="rounded-full bg-accent px-4 py-2 text-xs font-semibold text-background transition hover:opacity-90 sm:px-5 sm:text-sm">
-              {t.nav_cta}
-            </button>
-          </div>
-        </div>
-      </header>
+      <Navbar />
 
       {/* Hero */}
       <section className="relative overflow-hidden">
@@ -505,6 +542,13 @@ export default function LandingPage() {
           </a>
         </div>
       </section>
+
+      {/* Footer */}
+      <footer className="border-t border-accent/12 py-8 text-center">
+        <p className="text-xs text-primary/30">
+          {t.footer} <a href="https://jiruutech.com" className="text-accent hover:underline">JiruuTech</a>
+        </p>
+      </footer>
 
       {/* Footer */}
       <footer className="border-t border-accent/12 py-8 text-center">
