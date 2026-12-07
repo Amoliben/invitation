@@ -1,116 +1,102 @@
 import { useEffect, useState } from "react";
 
-// ── i18n ─────────────────────────────────────────────────────────────────────
+// ── i18n ──────────────────────────────────────────────────────────────────────
 
 type Lang = "en" | "am" | "om";
-
 const LANG_KEY = "landing_lang";
 
-const i18n: Record<Lang, {
-  tagline: string; headline1: string; headline2: string; sub: string;
-  cta: string; signin: string; haveAccount: string;
-  features: string; howItWorks: string; pricing: string;
-  featList: { title: string; desc: string }[];
-  steps: { title: string; desc: string }[];
-  priceTitle: string; priceSub: string; priceCta: string;
-  footerBy: string;
-  langLabel: string;
-}> = {
+const T = {
   en: {
-    tagline: "Your love story deserves a beautiful home",
-    headline1: "Create your wedding",
-    headline2: "invitation site",
-    sub: "A stunning, full-featured wedding website with RSVP, photo gallery, love story, schedule and more. Ready in minutes.",
-    cta: "Create your invitation →",
-    signin: "Sign in",
-    haveAccount: "Already have an account?",
-    features: "Everything you need",
-    howItWorks: "How it works",
-    pricing: "One-time, 10,000 ETB",
-    featList: [
-      { title: "Beautiful Design", desc: "Elegant Champagne Editorial theme crafted for weddings." },
-      { title: "Digital Invitations", desc: "Animated envelope reveal that sets the perfect mood." },
-      { title: "RSVP Management", desc: "Collect RSVPs, track attendance, export as CSV." },
-      { title: "Photo Gallery", desc: "Share your story and let guests upload memories." },
-      { title: "Background Music", desc: "Set the mood with your song playing softly." },
-      { title: "Three Languages", desc: "English, Amharic and Afaan Oromoo — every guest welcome." },
+    nav_cta: "Create invitation",
+    nav_signin: "Sign in",
+    hero_eyebrow: "Your love story deserves a beautiful home",
+    hero_h1a: "Create your wedding",
+    hero_h1b: "invitation site",
+    hero_sub: "A stunning full-featured wedding website with RSVP, photo gallery, love story, schedule and more. Ready in minutes.",
+    hero_cta: "Get started free",
+    hero_signin: "Already have an account?",
+    hero_signin_link: "Sign in →",
+    features_title: "Everything you need",
+    steps_title: "How it works",
+    pricing_title: "One-time lifetime access",
+    pricing_sub: "No monthly fees. All features. Forever.",
+    pricing_cta: "Create your invitation →",
+    footer: "Wedding Invitations by",
+    feat: [
+      { icon: "✦", t: "Beautiful Design", d: "Elegant Champagne Editorial theme crafted for weddings." },
+      { icon: "✉", t: "Digital Invitations", d: "Animated envelope reveal that sets the perfect mood." },
+      { icon: "✓", t: "RSVP Management", d: "Collect responses, track attendance, export as CSV." },
+      { icon: "◎", t: "Photo Gallery", d: "Share your story and let guests upload their memories." },
+      { icon: "♪", t: "Background Music", d: "Set the mood with your song playing softly." },
+      { icon: "⌖", t: "Three Languages", d: "English, Amharic and Afaan Oromoo — every guest welcome." },
     ],
     steps: [
-      { title: "Enter your names", desc: "We generate your unique link from both names, e.g. invite.jiruutech.com/abel-and-sara" },
-      { title: "Customise your site", desc: "Fill in your date, photos, story, schedule and more from your admin panel." },
-      { title: "Share with guests", desc: "Send the link via WhatsApp or Telegram. Guests RSVP and you see it instantly." },
+      { n: "01", t: "Enter your names", d: "We generate your unique link from both names, e.g. invite.jiruutech.com/abel-and-sara" },
+      { n: "02", t: "Customise your site", d: "Fill in your date, photos, story and schedule from your admin panel." },
+      { n: "03", t: "Share with guests", d: "Send the link via WhatsApp. Guests RSVP and you see it instantly." },
     ],
-    priceSub: "Lifetime access. No monthly fees. All features included.",
-    priceTitle: "One-time, 10,000 ETB",
-    priceCta: "Create your invitation →",
-    footerBy: "Wedding Invitations by",
-    langLabel: "Language",
   },
   am: {
-    tagline: "የእናንተ የፍቅር ታሪክ ቆንጆ መኖሪያ ይገባዋል",
-    headline1: "የሠርግ ጥሪዎን",
-    headline2: "ድረ-ገጽ ፍጠሩ",
-    sub: "ሙሉ ባህሪያት ያለው ቆንጆ የሠርግ ድረ-ገጽ — RSVP፣ ፎቶ ጋለሪ፣ የፍቅር ታሪክ፣ መርሃ ግብር እና ተጨማሪ። በደቂቃዎች ዝግጁ።",
-    cta: "ጥሪዎን ፍጠሩ →",
-    signin: "ግባ",
-    haveAccount: "መለያ አለዎት?",
-    features: "ሁሉም ያስፈልጉዎ ነገሮች",
-    howItWorks: "እንዴት ይሰራል",
-    pricing: "አንድ ጊዜ ክፍያ፣ 10,000 ብር",
-    featList: [
-      { title: "ቆንጆ ዲዛይን", desc: "ለሠርግ የተሰናዳ ኤሌጋንት ቻምፔኒ ዘዬ።" },
-      { title: "ዲጂታል ጥሪ", desc: "አኒሜሽን ያለው የፖስታ ሳጥን ግልጽ ማሳያ።" },
-      { title: "RSVP አስተዳደር", desc: "RSVP ሰብስቡ፣ ተሳትፎ ይከታተሉ፣ CSV ወደ ውጭ ያስወጡ።" },
-      { title: "ፎቶ ጋለሪ", desc: "ታሪኮን ያካፍሉ እና እንግዶች ፎቶ እንዲያስቀምጡ ይፍቀዱ።" },
-      { title: "የዳራ ሙዚቃ", desc: "እንግዶች ሲጎበኙ ዘፈኖን ያጫወቱ።" },
-      { title: "ሦስት ቋንቋዎች", desc: "ዓማርኛ፣ እንግሊዝኛ እና አፋን ኦሮሞ።" },
+    nav_cta: "ጥሪ ፍጠሩ",
+    nav_signin: "ግባ",
+    hero_eyebrow: "የእናንተ የፍቅር ታሪክ ቆንጆ መኖሪያ ይገባዋል",
+    hero_h1a: "የሠርግ ጥሪዎን",
+    hero_h1b: "ድረ-ገጽ ፍጠሩ",
+    hero_sub: "ሙሉ ባህሪያት ያለው ቆንጆ የሠርግ ድረ-ገጽ — RSVP፣ ፎቶ ጋለሪ፣ የፍቅር ታሪክ፣ መርሃ ግብር እና ተጨማሪ። በደቂቃዎች ዝግጁ።",
+    hero_cta: "ይጀምሩ",
+    hero_signin: "መለያ አለዎት?",
+    hero_signin_link: "ግባ →",
+    features_title: "ሁሉም ያስፈልጉዎ ነገሮች",
+    steps_title: "እንዴት ይሰራል",
+    pricing_title: "አንድ ጊዜ ክፍያ፣ ዘለዓለም መዳረሻ",
+    pricing_sub: "ወርሃዊ ክፍያ የለም። ሁሉም ባህሪያት። ለዘለዓለም።",
+    pricing_cta: "ጥሪዎን ፍጠሩ →",
+    footer: "Wedding Invitations by",
+    feat: [
+      { icon: "✦", t: "ቆንጆ ዲዛይን", d: "ለሠርግ የተሰናዳ ኤሌጋንት ቻምፔኒ ዘዬ።" },
+      { icon: "✉", t: "ዲጂታል ጥሪ", d: "አኒሜሽን ያለው የፖስታ ሳጥን ግልጽ ማሳያ።" },
+      { icon: "✓", t: "RSVP አስተዳደር", d: "RSVP ሰብስቡ፣ ተሳትፎ ይከታተሉ።" },
+      { icon: "◎", t: "ፎቶ ጋለሪ", d: "ታሪኮን ያካፍሉ እና እንግዶች ፎቶ እንዲያስቀምጡ ይፍቀዱ።" },
+      { icon: "♪", t: "የዳራ ሙዚቃ", d: "እንግዶች ሲጎበኙ ዘፈኖን ያጫወቱ።" },
+      { icon: "⌖", t: "ሦስት ቋንቋዎች", d: "ዓማርኛ፣ እንግሊዝኛ እና አፋን ኦሮሞ።" },
     ],
     steps: [
-      { title: "ስሞቻቸሁን አስገቡ", desc: "ሁለቱ ስሞች የልጆቻቸው ልዩ ሊንክ ይፈጥሩ፣ ለምሳሌ invite.jiruutech.com/abel-and-sara" },
-      { title: "ድረ-ገጻቸሁን ብጁ ያድርጉ", desc: "ቀናት፣ ፎቶዎች፣ ታሪኩ፣ መርሃ ግብር እና ሌሎችን ከአስተዳዳሪ ፓነሉ ይሙሉ።" },
-      { title: "ከእንግዶቻቸሁ ጋር ያካፍሉ", desc: "ሊንኩን በዋትሳፕ ወይም ቴሌግራም ላኩ። እንግዶቹ RSVP ሲሞሉ ወዲያው ያዩታሉ።" },
+      { n: "01", t: "ስሞቻቸሁን አስገቡ", d: "ሁለቱ ስሞች የልዩ ሊንኩን ይፈጥሩ፣ ለምሳሌ invite.jiruutech.com/abel-and-sara" },
+      { n: "02", t: "ድረ-ገጻቸሁን ብጁ ያድርጉ", d: "ቀናት፣ ፎቶዎች፣ ታሪኩ፣ መርሃ ግብር ይሙሉ።" },
+      { n: "03", t: "ከእንግዶቻቸሁ ጋር ያካፍሉ", d: "ሊንኩን ላኩ። እንግዶቹ RSVP ሲሞሉ ወዲያው ያዩታሉ።" },
     ],
-    priceSub: "የዕድሜ ልክ መዳረሻ። ወርሃዊ ክፍያ የለም። ሁሉም ባህሪያት ተካተዋል።",
-    priceTitle: "አንድ ጊዜ ክፍያ፣ 10,000 ብር",
-    priceCta: "ጥሪዎን ፍጠሩ →",
-    footerBy: "Wedding Invitations by",
-    langLabel: "ቋንቋ",
   },
   om: {
-    tagline: "Seenaa jaalallee keessan mana bareedaa argachuu qaba",
-    headline1: "Marsariitii affeerraa",
-    headline2: "cimmaa keessan uumaa",
-    sub: "Marsariitii cimmaa guutuu – RSVP, galarii suuraa, seenaa jaalala, sagantaa fi dabalataas. Daqiiqaadhuma keessatti qophaa'a.",
-    cta: "Affeerraa keessan uumaa →",
-    signin: "Seeni",
-    haveAccount: "Herrega qabduu?",
-    features: "Wanti barbaaddan hunda",
-    howItWorks: "Akkamitti hojjata",
-    pricing: "Yeroo tokko, Birr 10,000",
-    featList: [
-      { title: "Dizaayinii Bareedaa", desc: "Dizaayinii cimmaa affeerraa cimmaa." },
-      { title: "Affeerraa Dijitaalaa", desc: "Agarsiisa unwrapping animation bareedaa." },
-      { title: "Bulchiinsa RSVP", desc: "RSVP sassaabi, hirmaannaa hordofi, CSV gadi baasi." },
-      { title: "Galarii Suuraa", desc: "Seenaa keessan qoodaa, keessummoonnis suuraas guuruu danda'u." },
-      { title: "Muuziqaa Boqonnaa", desc: "Walaloo keessan yeroo keessummoonni ilaalanitti taphisiisi." },
-      { title: "Afaan Sadii", desc: "Afaan Oromoo, Amaariffaa fi Ingliffaa." },
+    nav_cta: "Affeerraa uumaa",
+    nav_signin: "Seeni",
+    hero_eyebrow: "Seenaa jaalallee keessan mana bareedaa argachuu qaba",
+    hero_h1a: "Marsariitii affeerraa",
+    hero_h1b: "cimmaa keessan uumaa",
+    hero_sub: "Marsariitii cimmaa guutuu – RSVP, galarii suuraa, seenaa jaalala, sagantaa fi dabalataas. Daqiiqaadhuma keessatti qophaa'a.",
+    hero_cta: "Jalqabsiisi",
+    hero_signin: "Herrega qabduu?",
+    hero_signin_link: "Seeni →",
+    features_title: "Wanti barbaaddan hunda",
+    steps_title: "Akkamitti hojjata",
+    pricing_title: "Kafaltii yeroo tokko, seenaa yeroo hundaa",
+    pricing_sub: "Kafaltii ji'aa hin qabdu. Amaloota hunda. Yeroo hundaa.",
+    pricing_cta: "Affeerraa keessan uumaa →",
+    footer: "Wedding Invitations by",
+    feat: [
+      { icon: "✦", t: "Dizaayinii Bareedaa", d: "Dizaayinii cimmaa affeerraa bareedaa." },
+      { icon: "✉", t: "Affeerraa Dijitaalaa", d: "Agarsiisa unwrapping animation bareedaa." },
+      { icon: "✓", t: "Bulchiinsa RSVP", d: "RSVP sassaabi, hirmaannaa hordofi." },
+      { icon: "◎", t: "Galarii Suuraa", d: "Seenaa keessan qoodaa, keessummoonnis suuraas guuruu danda'u." },
+      { icon: "♪", t: "Muuziqaa Boqonnaa", d: "Walaloo keessan yeroo keessummoonni ilaalanitti taphisiisi." },
+      { icon: "⌖", t: "Afaan Sadii", d: "Afaan Oromoo, Amaariffaa fi Ingliffaa." },
     ],
     steps: [
-      { title: "Maqaa keessan galchaa", desc: "Maqaalee lamaan irraa link addaa uumna, fkn invite.jiruutech.com/abel-and-sara" },
-      { title: "Marsariitii keessan gulaali", desc: "Guyyaa, suuraa, seenaa, sagantaa fi kan biroo guuti." },
-      { title: "Keessummoota waliin qoodi", desc: "Link WhatsApp ykn Telegram ergaa. RSVP utumaa hin turiin argu." },
+      { n: "01", t: "Maqaa keessan galchaa", d: "Maqaalee lamaan irraa link addaa uumna, fkn invite.jiruutech.com/abel-and-sara" },
+      { n: "02", t: "Marsariitii keessan gulaali", d: "Guyyaa, suuraa, seenaa, sagantaa fi kan biroo guuti." },
+      { n: "03", t: "Keessummoota waliin qoodi", d: "Link ergaa. RSVP utumaa hin turiin argu." },
     ],
-    priceSub: "Seenaa yeroo hundaa. Kafaltii ji'aa hin qabdu. Amaloota hunda dabalata.",
-    priceTitle: "Yeroo tokko, Birr 10,000",
-    priceCta: "Affeerraa keessan uumaa →",
-    footerBy: "Wedding Invitations by",
-    langLabel: "Afaan",
   },
 };
-
-const LANG_NAMES: Record<Lang, string> = { en: "English", am: "አማርኛ", om: "Afaan Oromoo" };
-const FEAT_ICONS = ["✦", "✉", "✓", "◎", "♪", "⌖"];
-const STEP_NUMS = ["01", "02", "03"];
 
 // ── API helpers ───────────────────────────────────────────────────────────────
 
@@ -120,18 +106,14 @@ async function checkSlug(groom: string, bride: string) {
 }
 
 async function register(body: { groomName: string; brideName: string; email: string; phone: string; password: string }) {
-  const r = await fetch("/api/register", {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
-  });
+  const r = await fetch("/api/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const data = await r.json();
   if (!r.ok) throw new Error(data.error ?? "Registration failed.");
   return data as { token: string; slug: string };
 }
 
 async function activate(slug: string, token: string) {
-  const r = await fetch(`/api/${slug}/pay/init`, {
-    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: "{}",
-  });
+  const r = await fetch(`/api/${slug}/pay/init`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: "{}" });
   const data = await r.json();
   if (!r.ok) throw new Error(data.error ?? "Activation failed.");
   return data as { checkoutUrl: string };
@@ -140,23 +122,30 @@ async function activate(slug: string, token: string) {
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 type Step = 1 | 2 | 3 | 4;
-interface FormData { groomName: string; brideName: string; email: string; phone: string; password: string; confirmPassword: string; }
+interface FD { groomName: string; brideName: string; email: string; phone: string; password: string; confirmPassword: string; }
 
-// ── Step dot ──────────────────────────────────────────────────────────────────
+// ── Helpers ───────────────────────────────────────────────────────────────────
 
-function StepDot({ n, current }: { n: Step; current: Step }) {
-  const done = n < current;
-  const active = n === current;
-  return (
-    <div className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold transition-all
-      ${done ? "bg-accent text-background" : active ? "border-2 border-accent text-accent" : "border border-primary/20 text-primary/30"}`}>
-      {done ? "✓" : n}
-    </div>
+function cls(...c: (string | false | undefined)[]) { return c.filter(Boolean).join(" "); }
+
+function inputClass(err?: string) {
+  return cls(
+    "w-full rounded-2xl border px-4 py-3.5 text-sm text-primary outline-none transition-all duration-200",
+    "placeholder:text-primary/30 bg-background",
+    err ? "border-red-400 focus:ring-2 focus:ring-red-400/20" : "border-accent/30 focus:border-accent focus:ring-2 focus:ring-accent/20"
   );
 }
 
-function inputCls(err?: string) {
-  return `w-full rounded-2xl border ${err ? "border-red-400" : "border-accent/30"} bg-accent/5 px-4 py-3 text-sm text-primary outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20 placeholder:text-primary/30`;
+function StepDot({ n, cur }: { n: Step; cur: Step }) {
+  const done = n < cur, active = n === cur;
+  return (
+    <div className={cls(
+      "flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold transition-all duration-300",
+      done ? "bg-accent text-background shadow-md" : active ? "border-2 border-accent text-accent" : "border border-primary/15 text-primary/25"
+    )}>
+      {done ? "✓" : n}
+    </div>
+  );
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────────
@@ -165,19 +154,14 @@ export default function LandingPage() {
   const [lang, setLang] = useState<Lang>(() => (localStorage.getItem(LANG_KEY) as Lang) ?? "en");
   const [mode, setMode] = useState<"hero" | "register">("hero");
   const [step, setStep] = useState<Step>(1);
-  const [form, setForm] = useState<FormData>({ groomName: "", brideName: "", email: "", phone: "", password: "", confirmPassword: "" });
-  const [slug, setSlug] = useState("");
-  const [slugAvail, setSlugAvail] = useState<boolean | null>(null);
-  const [errors, setErrors] = useState<Partial<FormData & { submit: string }>>({});
+  const [form, setForm] = useState<FD>({ groomName: "", brideName: "", email: "", phone: "", password: "", confirmPassword: "" });
+  const [slug, setSlug] = useState(""); const [slugAvail, setSlugAvail] = useState<boolean | null>(null);
+  const [errs, setErrs] = useState<Partial<FD & { submit: string }>>({});
   const [busy, setBusy] = useState(false);
-  const [token, setToken] = useState("");
-  const [copied, setCopied] = useState(false);
-
-  const t = i18n[lang];
+  const [token, setToken] = useState(""); const [copied, setCopied] = useState(false);
+  const t = T[lang];
 
   useEffect(() => { localStorage.setItem(LANG_KEY, lang); }, [lang]);
-
-  // Auto-check slug
   useEffect(() => {
     if (!form.groomName || !form.brideName) { setSlug(""); setSlugAvail(null); return; }
     const id = setTimeout(async () => {
@@ -187,49 +171,38 @@ export default function LandingPage() {
     return () => clearTimeout(id);
   }, [form.groomName, form.brideName]);
 
-  const set = (k: keyof FormData) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    setForm(f => ({ ...f, [k]: e.target.value }));
-    setErrors(er => ({ ...er, [k]: undefined }));
-  };
+  const set = (k: keyof FD) => (e: React.ChangeEvent<HTMLInputElement>) => { setForm(f => ({ ...f, [k]: e.target.value })); setErrs(er => ({ ...er, [k]: undefined })); };
 
-  function validateStep1() {
-    const e: typeof errors = {};
-    if (!form.groomName.trim()) e.groomName = lang === "am" ? "የሙሽሬውን ስም ያስገቡ" : "Enter groom's name";
-    if (!form.brideName.trim()) e.brideName = lang === "am" ? "የሙሽሪቷን ስም ያስገቡ" : "Enter bride's name";
-    if (slugAvail === false) e.submit = "This link is already taken. Try different names.";
-    setErrors(e); return Object.keys(e).length === 0;
+  function v1() {
+    const e: typeof errs = {};
+    if (!form.groomName.trim()) e.groomName = "Required";
+    if (!form.brideName.trim()) e.brideName = "Required";
+    if (slugAvail === false) e.submit = "This link is taken. Try different names.";
+    setErrs(e); return !Object.keys(e).length;
   }
-
-  function validateStep2() {
-    const e: typeof errors = {};
-    if (!form.email.includes("@")) e.email = "Enter a valid email address";
+  function v2() {
+    const e: typeof errs = {};
+    if (!form.email.includes("@")) e.email = "Enter a valid email";
     if (!form.phone.trim()) e.phone = "Enter your phone number";
-    if (form.password.length < 8) e.password = "Password must be at least 8 characters";
+    if (form.password.length < 8) e.password = "At least 8 characters";
     if (form.password !== form.confirmPassword) e.confirmPassword = "Passwords don't match";
-    setErrors(e); return Object.keys(e).length === 0;
+    setErrs(e); return !Object.keys(e).length;
   }
 
   async function submitReg() {
-    if (!validateStep2()) return;
-    setBusy(true); setErrors({});
+    if (!v2()) return;
+    setBusy(true); setErrs({});
     try {
       const r = await register({ groomName: form.groomName, brideName: form.brideName, email: form.email, phone: form.phone, password: form.password });
-      setToken(r.token);
-      localStorage.setItem("admin_token", r.token);
-      setStep(3);
-    } catch (err) {
-      setErrors({ submit: err instanceof Error ? err.message : "Registration failed." });
-    } finally { setBusy(false); }
+      setToken(r.token); localStorage.setItem("admin_token", r.token); setStep(3);
+    } catch (err) { setErrs({ submit: err instanceof Error ? err.message : "Failed." }); }
+    finally { setBusy(false); }
   }
 
   async function activateSite() {
-    setBusy(true); setErrors({});
-    try {
-      const r = await activate(slug, token);
-      window.location.href = r.checkoutUrl;
-    } catch (err) {
-      setErrors({ submit: err instanceof Error ? err.message : "Activation failed." });
-    } finally { setBusy(false); }
+    setBusy(true); setErrs({});
+    try { const r = await activate(slug, token); window.location.href = r.checkoutUrl; }
+    catch (err) { setErrs({ submit: err instanceof Error ? err.message : "Failed." }); setBusy(false); }
   }
 
   function copyLink() {
@@ -239,15 +212,14 @@ export default function LandingPage() {
 
   const link = `${typeof window !== "undefined" ? window.location.origin : ""}/${slug}`;
 
-  // ── Language switcher ─────────────────────────────────────────────────────
-
-  const LangSwitcher = () => (
-    <div className="flex items-center gap-1 rounded-full border border-accent/30 p-1">
+  // Language switcher (nav only)
+  const LangNav = () => (
+    <div className="flex items-center gap-0.5 rounded-full border border-accent/20 bg-accent/5 p-0.5">
       {(["en", "am", "om"] as Lang[]).map(l => (
         <button key={l} onClick={() => setLang(l)}
-          className={`rounded-full px-3 py-1 text-xs font-medium transition
-            ${lang === l ? "bg-accent text-background" : "text-primary/50 hover:text-primary"}`}>
-          {LANG_NAMES[l]}
+          className={cls("rounded-full px-2.5 py-1 text-xs font-medium transition-all duration-200",
+            lang === l ? "bg-accent text-background shadow-sm" : "text-primary/40 hover:text-primary")}>
+          {l === "en" ? "EN" : l === "am" ? "አማ" : "ORM"}
         </button>
       ))}
     </div>
@@ -256,167 +228,168 @@ export default function LandingPage() {
   // ── Registration form ─────────────────────────────────────────────────────
 
   if (mode === "register") return (
-    <div className="min-h-dvh bg-background text-primary font-body flex flex-col items-center justify-center px-4 py-16">
-      <div className="mb-8 flex flex-col items-center gap-4">
-        <button onClick={() => setMode("hero")} className="font-display text-xl text-primary/40 hover:text-primary transition">
-          ← Wedding Invitations
-        </button>
-        <LangSwitcher />
-      </div>
+    <div className="min-h-dvh bg-background text-primary font-body">
+      {/* Nav */}
+      <header className="sticky top-0 z-50 border-b border-accent/15 bg-background/95 backdrop-blur">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-3.5">
+          <button onClick={() => setMode("hero")} className="font-display text-lg text-primary/50 hover:text-primary transition">
+            ← Wedding Invitations
+          </button>
+          <LangNav />
+        </div>
+      </header>
 
-      {/* Steps */}
-      <div className="mb-10 flex items-center gap-3">
-        {([1, 2, 3, 4] as Step[]).map((n, i) => (
-          <div key={n} className="flex items-center gap-3">
-            <StepDot n={n} current={step} />
-            {i < 3 && <div className={`h-px w-8 ${step > n ? "bg-accent" : "bg-primary/10"}`} />}
-          </div>
-        ))}
-      </div>
-
-      <div className="w-full max-w-md">
-
-        {/* Step 1: Names */}
-        {step === 1 && (
-          <div className="space-y-6">
-            <div className="text-center">
-              <h1 className="font-display text-3xl">{lang === "am" ? "ስሞቻቸሁ" : lang === "om" ? "Maqaa keessan" : "Your names"}</h1>
-              <p className="mt-2 text-sm text-primary/50">{lang === "am" ? "ሁለቱ ስሞች የልዩ ሊንኩን ይፈጥሩ።" : lang === "om" ? "Maqaalee lamaan irraa link addaa uumna." : "We'll create your unique link from your names."}</p>
+      <div className="mx-auto flex max-w-md flex-col items-center px-5 py-14">
+        {/* Steps */}
+        <div className="mb-10 flex items-center gap-2">
+          {([1, 2, 3, 4] as Step[]).map((n, i) => (
+            <div key={n} className="flex items-center gap-2">
+              <StepDot n={n} cur={step} />
+              {i < 3 && <div className={cls("h-px w-6 transition-all duration-500", step > n ? "bg-accent" : "bg-primary/10")} />}
             </div>
-            <div className="space-y-4">
-              <div>
-                <label className="mb-1.5 block text-xs font-medium uppercase tracking-widest text-primary/50">
-                  {lang === "am" ? "የሙሽሬው ስም" : lang === "om" ? "Maqaa Mireessaa" : "Groom's name"}
-                </label>
-                <input value={form.groomName} onChange={set("groomName")} className={inputCls(errors.groomName)} placeholder={lang === "am" ? "ለምሳሌ፣ አቤል" : lang === "om" ? "Fkn, Abebe" : "e.g. Abel"} />
-                {errors.groomName && <p className="mt-1 text-xs text-red-400">{errors.groomName}</p>}
-              </div>
-              <div>
-                <label className="mb-1.5 block text-xs font-medium uppercase tracking-widest text-primary/50">
-                  {lang === "am" ? "የሙሽሪቷ ስም" : lang === "om" ? "Maqaa Citaa" : "Bride's name"}
-                </label>
-                <input value={form.brideName} onChange={set("brideName")} className={inputCls(errors.brideName)} placeholder={lang === "am" ? "ለምሳሌ፣ ሳራ" : lang === "om" ? "Fkn, Caaltuu" : "e.g. Sara"} />
-                {errors.brideName && <p className="mt-1 text-xs text-red-400">{errors.brideName}</p>}
-              </div>
-            </div>
-            {slug && (
-              <div className={`rounded-2xl border p-4 text-sm transition-all ${slugAvail ? "border-accent/40 bg-accent/5" : "border-red-400/40 bg-red-400/5"}`}>
-                <p className="text-xs uppercase tracking-widest text-primary/40 mb-1">
-                  {lang === "am" ? "የጥሪ ሊንክ" : lang === "om" ? "Link affeerraa" : "Your invitation link"}
-                </p>
-                <p className="font-display text-lg break-all">
-                  <span className="text-primary/40">invite.jiruutech.com/</span>
-                  <span className={slugAvail ? "text-accent" : "text-red-400"}>{slug}</span>
-                </p>
-                <p className={`mt-2 text-xs ${slugAvail ? "text-accent" : "text-red-400"}`}>
-                  {slugAvail ? "✓ Available" : "✗ Already taken — try different names"}
-                </p>
-              </div>
-            )}
-            {errors.submit && <p className="text-sm text-red-400">{errors.submit}</p>}
-            <button onClick={() => validateStep1() && setStep(2)} disabled={!slug || slugAvail === false}
-              className="w-full rounded-full bg-accent py-3.5 text-sm font-semibold text-background transition hover:opacity-90 disabled:opacity-30">
-              {lang === "am" ? "ቀጥል →" : lang === "om" ? "Itti fufaa →" : "Continue →"}
-            </button>
-            <p className="text-center text-sm text-primary/40">
-              {t.haveAccount}{" "}
-              <a href="/login" className="text-accent hover:underline">{t.signin}</a>
-            </p>
-          </div>
-        )}
+          ))}
+        </div>
 
-        {/* Step 2: Account */}
-        {step === 2 && (
-          <div className="space-y-6">
-            <div className="text-center">
-              <h1 className="font-display text-3xl">{lang === "am" ? "መለያ ፍጠሩ" : lang === "om" ? "Herrega uumaa" : "Create your account"}</h1>
-              <p className="mt-2 text-sm text-primary/50">{lang === "am" ? "ድረ-ገጻቸሁን ለማስተዳደር ይጠቀሙበታል።" : lang === "om" ? "Marsariitii keessan bulchuuf itti fayyadamtu." : "You'll use these to log in and manage your site."}</p>
-            </div>
-            <div className="space-y-4">
-              {[
-                { k: "email" as const, label: lang === "am" ? "ኢሜይል" : lang === "om" ? "Imeeyilii" : "Email address", type: "email", placeholder: "you@example.com" },
-                { k: "phone" as const, label: lang === "am" ? "ስልክ ቁጥር" : lang === "om" ? "Lakkoofsa bilbilaa" : "Phone number", type: "tel", placeholder: "+251 9XX XXX XXX" },
-                { k: "password" as const, label: lang === "am" ? "የሚስጥር ቁጥር" : lang === "om" ? "Jecha darbii" : "Password", type: "password", placeholder: lang === "am" ? "ቢያንስ 8 ፊደሎች" : "At least 8 characters" },
-                { k: "confirmPassword" as const, label: lang === "am" ? "የሚስጥር ቁጥር አረጋግጥ" : lang === "om" ? "Jecha darbii mirkaneessi" : "Confirm password", type: "password", placeholder: lang === "am" ? "ደግሙ" : "Repeat" },
-              ].map(({ k, label, type, placeholder }) => (
-                <div key={k}>
-                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-widest text-primary/50">{label}</label>
-                  <input type={type} value={form[k]} onChange={set(k)} className={inputCls(errors[k])} placeholder={placeholder} />
-                  {errors[k] && <p className="mt-1 text-xs text-red-400">{errors[k]}</p>}
+        <div className="w-full">
+          {/* Step 1 */}
+          {step === 1 && (
+            <div className="space-y-7">
+              <div className="text-center">
+                <h1 className="font-display text-3xl">{lang === "am" ? "ስሞቻቸሁ" : lang === "om" ? "Maqaa keessan" : "Your names"}</h1>
+                <p className="mt-2 text-sm text-primary/45">{lang === "am" ? "ሁለቱ ስሞች የልዩ ሊንኩን ይፈጥሩ።" : lang === "om" ? "Maqaalee lamaan link addaa uumna." : "We'll create your unique invitation link."}</p>
+              </div>
+              <div className="space-y-4">
+                {[
+                  { k: "groomName" as const, label: lang === "am" ? "የሙሽሬው ስም" : lang === "om" ? "Maqaa Mireessaa" : "Groom's name", ph: lang === "am" ? "ለምሳሌ፣ አቤል" : "e.g. Abel" },
+                  { k: "brideName" as const, label: lang === "am" ? "የሙሽሪቷ ስም" : lang === "om" ? "Maqaa Citaa" : "Bride's name", ph: lang === "am" ? "ለምሳሌ፣ ሳራ" : "e.g. Sara" },
+                ].map(({ k, label, ph }) => (
+                  <div key={k}>
+                    <label className="mb-1.5 block text-xs font-medium uppercase tracking-widest text-primary/40">{label}</label>
+                    <input value={form[k]} onChange={set(k)} placeholder={ph} className={inputClass(errs[k])} />
+                    {errs[k] && <p className="mt-1 text-xs text-red-400">{errs[k]}</p>}
+                  </div>
+                ))}
+              </div>
+              {/* Slug preview */}
+              {slug && (
+                <div className={cls("rounded-2xl border p-4 transition-all duration-300", slugAvail ? "border-accent/30 bg-accent/5" : "border-red-400/30 bg-red-400/5")}>
+                  <p className="mb-1 text-xs uppercase tracking-widest text-primary/35">
+                    {lang === "am" ? "የጥሪ ሊንካቸሁ" : "Your invitation link"}
+                  </p>
+                  <p className="font-display text-base break-all">
+                    <span className="text-primary/30">invite.jiruutech.com/</span>
+                    <span className={slugAvail ? "text-accent font-semibold" : "text-red-400"}>{slug}</span>
+                  </p>
+                  <p className={cls("mt-1.5 text-xs font-medium", slugAvail ? "text-accent" : "text-red-400")}>
+                    {slugAvail ? "✓ Available" : "✗ Already taken — try different names"}
+                  </p>
                 </div>
-              ))}
-            </div>
-            {errors.submit && <p className="text-sm text-red-400">{errors.submit}</p>}
-            <div className="flex gap-3">
-              <button onClick={() => setStep(1)} className="flex-1 rounded-full border border-accent/30 py-3.5 text-sm text-primary/60 transition hover:border-accent">
-                ←
+              )}
+              {errs.submit && <p className="text-sm text-red-400">{errs.submit}</p>}
+              <button onClick={() => v1() && setStep(2)} disabled={!slug || slugAvail === false}
+                className="w-full rounded-full bg-accent py-3.5 text-sm font-semibold text-background shadow-soft transition hover:opacity-90 disabled:opacity-30">
+                {lang === "am" ? "ቀጥል →" : lang === "om" ? "Itti fufaa →" : "Continue →"}
               </button>
-              <button onClick={submitReg} disabled={busy} className="flex-[2] rounded-full bg-accent py-3.5 text-sm font-semibold text-background transition hover:opacity-90 disabled:opacity-30">
-                {busy ? (lang === "am" ? "በመፍጠር ላይ…" : "Creating…") : (lang === "am" ? "መለያ ፍጠሩ →" : lang === "om" ? "Herrega uumaa →" : "Create account →")}
-              </button>
+              <p className="text-center text-sm text-primary/35">
+                {t.hero_signin}{" "}
+                <a href="/login" className="text-accent hover:underline">{t.hero_signin_link}</a>
+              </p>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Step 3: Link ready */}
-        {step === 3 && (
-          <div className="space-y-6 text-center">
-            <div>
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-accent/10 text-3xl text-accent">✦</div>
-              <h1 className="font-display text-3xl">{lang === "am" ? "ሊንካቸሁ ዝግጁ ነው!" : lang === "om" ? "Link keessan qophaa'a!" : "Your link is ready!"}</h1>
-              <p className="mt-2 text-sm text-primary/50">{lang === "am" ? "ክፍያ ከፈፀሙ በኋላ ከእንግዶቻቸሁ ጋር ያካፍሉ።" : "Share with guests after you complete setup."}</p>
-            </div>
-            <div className="rounded-2xl border border-accent/30 bg-accent/5 p-5">
-              <p className="text-xs uppercase tracking-widest text-primary/40 mb-2">{lang === "am" ? "የጥሪ ሊንካቸሁ" : "Your invitation link"}</p>
-              <p className="font-display text-xl break-all text-accent">{link}</p>
-              <button onClick={copyLink} className="mt-3 rounded-full border border-accent/40 px-5 py-2 text-xs font-medium text-primary transition hover:bg-accent/10">
-                {copied ? "✓ Copied!" : (lang === "am" ? "ሊንኩን ቅዳ" : lang === "om" ? "Link Copy godhi" : "Copy link")}
-              </button>
-            </div>
-            <div className="rounded-2xl border border-primary/10 bg-primary/5 p-5 text-left space-y-2 text-sm text-primary/60">
-              <p className="font-semibold text-primary">{lang === "am" ? "ቀጣይ:" : lang === "om" ? "Itti aanee:" : "What's next:"}</p>
-              <p>✓ {lang === "am" ? "አንድ ጊዜ ክፍያ ፈጽሙ (10,000 ብር)" : lang === "om" ? "Kafaltii yeroo tokko kafali (Birr 10,000)" : "Pay the one-time fee (10,000 ETB)"}</p>
-              <p>✓ {lang === "am" ? "የሠርግ ድረ-ገጻቸሁን ብጁ ያድርጉ" : lang === "om" ? "Marsariitii cimmaa keessan gulaali" : "Customise your wedding site"}</p>
-              <p>✓ {lang === "am" ? "ሊንኩን ከሁሉም እንግዶቻቸሁ ጋር ያካፍሉ" : lang === "om" ? "Link keessummoota hundaan qoodi" : "Share the link with all guests"}</p>
-            </div>
-            {errors.submit && <p className="text-sm text-red-400">{errors.submit}</p>}
-            <button onClick={() => setStep(4)} className="w-full rounded-full bg-accent py-3.5 text-sm font-semibold text-background transition hover:opacity-90">
-              {lang === "am" ? "ወደ ክፍያ ቀጥል →" : lang === "om" ? "Kafaltii itti fufaa →" : "Continue to activation →"}
-            </button>
-          </div>
-        )}
-
-        {/* Step 4: Activate */}
-        {step === 4 && (
-          <div className="space-y-6 text-center">
-            <div>
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-accent/10 text-3xl">✦</div>
-              <h1 className="font-display text-3xl">{lang === "am" ? "ድረ-ገጻቸሁን አስጀምሩ" : lang === "om" ? "Marsariitii keessan jalqabsiisi" : "Activate your site"}</h1>
-              <p className="mt-2 text-sm text-primary/50">{lang === "am" ? "አንድ ጊዜ ክፍያ — ለዘለዓለም መዳረሻ።" : lang === "om" ? "Kafaltii yeroo tokko — seenaa yeroo hundaa." : "One-time payment — lifetime access."}</p>
-            </div>
-            <div className="rounded-2xl border border-accent/30 bg-accent/5 p-6 space-y-3 text-left">
-              {[
-                { label: lang === "am" ? "የሠርግ ጥሪ ድረ-ገጽ" : "Wedding invitation site", value: "10,000 ETB" },
-                { label: lang === "am" ? "የዕድሜ ልክ መዳረሻ" : "Lifetime access", value: "✓" },
-                { label: lang === "am" ? "ሁሉም ባህሪያት" : "All features", value: "✓" },
-              ].map(({ label, value }) => (
-                <div key={label} className="flex items-center justify-between text-sm">
-                  <span className="text-primary/60">{label}</span>
-                  <span className={value === "✓" ? "text-accent font-medium" : "font-semibold"}>{value}</span>
-                </div>
-              ))}
-              <div className="border-t border-accent/20 pt-3 flex items-center justify-between font-semibold">
-                <span>{lang === "am" ? "ጠቅላላ" : lang === "om" ? "Waligalaan" : "Total"}</span>
-                <span className="font-display text-xl">10,000 ETB</span>
+          {/* Step 2 */}
+          {step === 2 && (
+            <div className="space-y-7">
+              <div className="text-center">
+                <h1 className="font-display text-3xl">{lang === "am" ? "መለያ ፍጠሩ" : lang === "om" ? "Herrega uumaa" : "Create your account"}</h1>
+                <p className="mt-2 text-sm text-primary/45">{lang === "am" ? "ድረ-ገጻቸሁን ለማስተዳደር ይጠቀሙበታሉ።" : "You'll use these to log in and manage your site."}</p>
+              </div>
+              <div className="space-y-4">
+                {[
+                  { k: "email" as const, t: "email", l: lang === "am" ? "ኢሜይል" : "Email address", ph: "you@example.com" },
+                  { k: "phone" as const, t: "tel", l: lang === "am" ? "ስልክ ቁጥር" : "Phone number", ph: "+251 9XX XXX XXX" },
+                  { k: "password" as const, t: "password", l: lang === "am" ? "የሚስጥር ቁጥር" : "Password", ph: lang === "am" ? "ቢያንስ 8 ፊደሎች" : "At least 8 characters" },
+                  { k: "confirmPassword" as const, t: "password", l: lang === "am" ? "የሚስጥር ቁጥር አረጋግጥ" : "Confirm password", ph: lang === "am" ? "ደግሙ" : "Repeat" },
+                ].map(({ k, t: type, l, ph }) => (
+                  <div key={k}>
+                    <label className="mb-1.5 block text-xs font-medium uppercase tracking-widest text-primary/40">{l}</label>
+                    <input type={type} value={form[k]} onChange={set(k)} placeholder={ph} className={inputClass(errs[k])} />
+                    {errs[k] && <p className="mt-1 text-xs text-red-400">{errs[k]}</p>}
+                  </div>
+                ))}
+              </div>
+              {errs.submit && <p className="text-sm text-red-400">{errs.submit}</p>}
+              <div className="flex gap-3">
+                <button onClick={() => setStep(1)} className="flex-1 rounded-full border border-accent/25 py-3.5 text-sm text-primary/50 transition hover:border-accent/50 hover:text-primary">
+                  ← Back
+                </button>
+                <button onClick={submitReg} disabled={busy} className="flex-[2] rounded-full bg-accent py-3.5 text-sm font-semibold text-background transition hover:opacity-90 disabled:opacity-30">
+                  {busy ? "Creating…" : lang === "am" ? "መለያ ፍጠሩ →" : "Create account →"}
+                </button>
               </div>
             </div>
-            {errors.submit && <p className="text-sm text-red-400">{errors.submit}</p>}
-            <button onClick={activateSite} disabled={busy} className="w-full rounded-full bg-accent py-4 text-sm font-semibold text-background transition hover:opacity-90 disabled:opacity-30">
-              {busy ? (lang === "am" ? "በማስጀመር ላይ…" : "Activating…") : (lang === "am" ? "ድረ-ገጻቸሁን አስጀምሩ →" : lang === "om" ? "Marsariitii jalqabsiisi →" : "Activate my site →")}
-            </button>
-            <p className="text-xs text-primary/30">{lang === "am" ? "ወዲያው ይከፈታል" : lang === "om" ? "Hatattamaan banama" : "Your site activates immediately."}</p>
-          </div>
-        )}
+          )}
+
+          {/* Step 3 */}
+          {step === 3 && (
+            <div className="space-y-7 text-center">
+              <div>
+                <div className="mx-auto mb-5 flex h-18 w-18 items-center justify-center rounded-full bg-accent/10 text-4xl">✦</div>
+                <h1 className="font-display text-3xl">{lang === "am" ? "ሊንካቸሁ ዝግጁ ነው!" : "Your link is ready!"}</h1>
+                <p className="mt-2 text-sm text-primary/45">{lang === "am" ? "ክፍያ ከፈፀሙ በኋላ ከእንግዶቻቸሁ ጋር ያካፍሉ።" : "Complete setup, then share with all your guests."}</p>
+              </div>
+              <div className="rounded-2xl border border-accent/25 bg-accent/5 p-5">
+                <p className="mb-2 text-xs uppercase tracking-widest text-primary/35">{lang === "am" ? "የጥሪ ሊንካቸሁ" : "Your invitation link"}</p>
+                <p className="font-display text-lg break-all text-accent">{link}</p>
+                <button onClick={copyLink} className="mt-3 rounded-full border border-accent/35 px-5 py-2 text-xs font-medium text-primary transition hover:bg-accent/10">
+                  {copied ? "✓ Copied!" : lang === "am" ? "ሊንኩን ቅዳ" : "Copy link"}
+                </button>
+              </div>
+              <div className="rounded-2xl border border-primary/8 bg-primary/3 p-5 text-left space-y-2 text-sm text-primary/50">
+                <p className="font-semibold text-primary text-sm">{lang === "am" ? "ቀጣይ:" : "What's next:"}</p>
+                <p>✓ {lang === "am" ? "አንድ ጊዜ ክፍያ ፈጽሙ (10,000 ብር)" : "Complete one-time payment (10,000 ETB)"}</p>
+                <p>✓ {lang === "am" ? "ድረ-ገጻቸሁን ብጁ ያድርጉ" : "Customise your wedding site"}</p>
+                <p>✓ {lang === "am" ? "ሊንኩን ከሁሉም እንግዶቻቸሁ ጋር ያካፍሉ" : "Share the link with all your guests"}</p>
+              </div>
+              <button onClick={() => setStep(4)} className="w-full rounded-full bg-accent py-3.5 text-sm font-semibold text-background shadow-soft transition hover:opacity-90">
+                {lang === "am" ? "ወደ ክፍያ ቀጥል →" : "Continue to activation →"}
+              </button>
+            </div>
+          )}
+
+          {/* Step 4 */}
+          {step === 4 && (
+            <div className="space-y-7 text-center">
+              <div>
+                <div className="mx-auto mb-5 flex h-18 w-18 items-center justify-center rounded-full bg-accent/10 text-4xl">✦</div>
+                <h1 className="font-display text-3xl">{lang === "am" ? "ድረ-ገጻቸሁን አስጀምሩ" : "Activate your site"}</h1>
+                <p className="mt-2 text-sm text-primary/45">{lang === "am" ? "አንድ ጊዜ ክፍያ — ለዘለዓለም መዳረሻ።" : "One-time payment — lifetime access."}</p>
+              </div>
+              <div className="rounded-2xl border border-accent/25 bg-accent/5 p-6 space-y-3 text-left">
+                {[
+                  { l: lang === "am" ? "የሠርግ ጥሪ ድረ-ገጽ" : "Wedding invitation site", v: "10,000 ETB", bold: true },
+                  { l: lang === "am" ? "የዕድሜ ልክ መዳረሻ" : "Lifetime access", v: "✓" },
+                  { l: lang === "am" ? "ሁሉም ባህሪያት" : "All features included", v: "✓" },
+                ].map(({ l, v, bold }) => (
+                  <div key={l} className="flex items-center justify-between text-sm">
+                    <span className="text-primary/55">{l}</span>
+                    <span className={cls(bold ? "font-semibold text-primary" : "text-accent font-medium")}>{v}</span>
+                  </div>
+                ))}
+                <div className="border-t border-accent/20 pt-3 flex items-center justify-between font-semibold">
+                  <span>{lang === "am" ? "ጠቅላላ" : "Total"}</span>
+                  <span className="font-display text-2xl">10,000 ETB</span>
+                </div>
+              </div>
+              {errs.submit && <p className="text-sm text-red-400">{errs.submit}</p>}
+              <button onClick={activateSite} disabled={busy}
+                className="w-full rounded-full bg-accent py-4 text-sm font-semibold text-background shadow-soft transition hover:opacity-90 disabled:opacity-30">
+                {busy ? "Activating…" : lang === "am" ? "ድረ-ገጻቸሁን አስጀምሩ →" : "Activate my site →"}
+              </button>
+              <p className="text-xs text-primary/30">{lang === "am" ? "ወዲያው ይከፈታል" : "Your site activates immediately."}</p>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -424,96 +397,88 @@ export default function LandingPage() {
   // ── Hero page ─────────────────────────────────────────────────────────────
 
   return (
-    <div className="min-h-dvh bg-background text-primary font-body">
+    <div className="min-h-dvh bg-background text-primary font-body overflow-x-hidden">
 
       {/* Navbar */}
-      <header className="sticky top-0 z-50 border-b border-accent/20 bg-background/90 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-3">
+      <header className="sticky top-0 z-50 border-b border-accent/15 bg-background/95 backdrop-blur">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-3.5">
           <span className="font-display text-xl tracking-wide">Wedding Invitations</span>
-          <div className="flex items-center gap-2">
-            {/* Language switcher inline */}
-            <div className="hidden sm:flex items-center gap-1 rounded-full border border-accent/20 p-0.5">
-              {(["en", "am", "om"] as Lang[]).map(l => (
-                <button key={l} onClick={() => setLang(l)}
-                  className={`rounded-full px-2.5 py-1 text-xs font-medium transition
-                    ${lang === l ? "bg-accent text-background" : "text-primary/50 hover:text-primary"}`}>
-                  {l === "en" ? "EN" : l === "am" ? "አማ" : "ORM"}
-                </button>
-              ))}
-            </div>
-            <a href="/login" className="text-sm text-primary/50 hover:text-primary transition px-3 py-2">{t.signin}</a>
-            <button onClick={() => setMode("register")} className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-background transition hover:opacity-90">
-              {t.cta.replace(" →", "")}
+          <div className="flex items-center gap-2 sm:gap-3">
+            <LangNav />
+            <a href="/login" className="hidden text-sm text-primary/45 hover:text-primary transition sm:inline">{t.nav_signin}</a>
+            <button onClick={() => setMode("register")}
+              className="rounded-full bg-accent px-4 py-2 text-xs font-semibold text-background transition hover:opacity-90 sm:px-5 sm:text-sm">
+              {t.nav_cta}
             </button>
           </div>
         </div>
       </header>
 
       {/* Hero */}
-      <section className="mx-auto max-w-3xl px-6 py-20 text-center">
-        <p className="mb-4 font-display text-sm uppercase tracking-[0.3em] text-accent">{t.tagline}</p>
-        <h1 className="mb-6 font-display text-5xl leading-tight md:text-6xl">
-          {t.headline1} <br />
-          <em className="not-italic text-accent">{t.headline2}</em>
-        </h1>
-        <p className="mx-auto mb-10 max-w-xl text-lg text-primary/70">{t.sub}</p>
-        <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-          <button onClick={() => setMode("register")} className="rounded-full bg-accent px-8 py-3.5 text-sm font-medium text-background transition hover:opacity-90">
-            {t.cta}
-          </button>
-          <a href="/login" className="rounded-full border border-accent/40 px-8 py-3.5 text-sm font-medium text-primary transition hover:border-accent hover:bg-accent/5">
-            {t.haveAccount} {t.signin} →
-          </a>
+      <section className="relative overflow-hidden">
+        {/* Soft background glow */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          <div className="absolute -top-32 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-accent/8 blur-3xl" />
+          <div className="absolute top-20 right-0 h-64 w-64 rounded-full bg-rose/8 blur-3xl" />
         </div>
-        {/* Mobile language switcher */}
-        <div className="mt-8 flex justify-center sm:hidden">
-          <div className="flex items-center gap-1 rounded-full border border-accent/20 p-0.5">
-            {(["en", "am", "om"] as Lang[]).map(l => (
-              <button key={l} onClick={() => setLang(l)}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition
-                  ${lang === l ? "bg-accent text-background" : "text-primary/50 hover:text-primary"}`}>
-                {LANG_NAMES[l]}
-              </button>
-            ))}
+
+        <div className="relative mx-auto max-w-4xl px-6 py-20 text-center md:py-28">
+          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/8 px-4 py-1.5 font-display text-xs tracking-[0.25em] text-accent uppercase">
+            <span>✦</span> {t.hero_eyebrow}
+          </p>
+          <h1 className="mb-6 font-display text-4xl leading-tight sm:text-5xl md:text-6xl lg:text-7xl">
+            {t.hero_h1a}<br />
+            <em className="not-italic text-accent">{t.hero_h1b}</em>
+          </h1>
+          <p className="mx-auto mb-10 max-w-lg text-base text-primary/55 sm:text-lg leading-relaxed">{t.hero_sub}</p>
+          <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+            <button onClick={() => setMode("register")}
+              className="w-full max-w-xs rounded-full bg-accent px-8 py-3.5 text-sm font-semibold text-background shadow-soft transition hover:opacity-90 sm:w-auto">
+              {t.hero_cta}
+            </button>
+            <a href="/login" className="text-sm text-primary/45 hover:text-primary transition">
+              {t.hero_signin} <span className="text-accent">{t.hero_signin_link}</span>
+            </a>
           </div>
         </div>
       </section>
 
       {/* Section strip */}
-      <section className="border-y border-accent/20 bg-accent/5 py-5">
+      <div className="border-y border-accent/12 bg-accent/4 py-4">
         <div className="mx-auto max-w-5xl overflow-x-auto px-6">
-          <div className="flex gap-5 whitespace-nowrap">
-            {["Envelope", "Hero", "Love Story", "Gallery", "RSVP", "Schedule", "Countdown", "Wishes"].map(s => (
-              <span key={s} className="rounded-full border border-accent/30 px-4 py-1.5 text-xs text-accent/80">{s}</span>
+          <div className="flex gap-4 whitespace-nowrap pb-1">
+            {["Envelope", "Hero", "Love Story", "Gallery", "RSVP", "Schedule", "Countdown", "Wishes", "Locations", "Guest Uploads"].map(s => (
+              <span key={s} className="rounded-full border border-accent/20 px-4 py-1.5 text-xs font-medium text-accent/65">{s}</span>
             ))}
           </div>
         </div>
-      </section>
+      </div>
 
       {/* Features */}
       <section className="mx-auto max-w-5xl px-6 py-20">
-        <h2 className="mb-12 text-center font-display text-3xl">{t.features}</h2>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {t.featList.map((f, i) => (
-            <div key={f.title} className="rounded-2xl border border-accent/20 bg-accent/5 p-6">
-              <span className="mb-3 block font-display text-2xl text-accent">{FEAT_ICONS[i]}</span>
-              <h3 className="mb-2 font-display text-lg">{f.title}</h3>
-              <p className="text-sm text-primary/60">{f.desc}</p>
+        <h2 className="mb-3 text-center font-display text-3xl sm:text-4xl">{t.features_title}</h2>
+        <p className="mb-12 text-center text-sm text-primary/40">Everything you need for a perfect digital invitation.</p>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {t.feat.map((f) => (
+            <div key={f.t} className="group rounded-2xl border border-accent/15 bg-accent/3 p-6 transition-all duration-300 hover:border-accent/35 hover:bg-accent/8 hover:-translate-y-0.5 hover:shadow-soft">
+              <span className="mb-3 block font-display text-2xl text-accent">{f.icon}</span>
+              <h3 className="mb-1.5 font-display text-lg">{f.t}</h3>
+              <p className="text-sm leading-relaxed text-primary/50">{f.d}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* How it works */}
-      <section className="border-y border-accent/20 bg-accent/5 py-20">
+      <section className="border-y border-accent/12 bg-accent/4 py-20">
         <div className="mx-auto max-w-4xl px-6">
-          <h2 className="mb-12 text-center font-display text-3xl">{t.howItWorks}</h2>
-          <div className="grid gap-8 md:grid-cols-3">
-            {t.steps.map((s, i) => (
-              <div key={s.title} className="text-center">
-                <span className="mb-4 block font-display text-4xl text-accent/40">{STEP_NUMS[i]}</span>
-                <h3 className="mb-2 font-display text-xl">{s.title}</h3>
-                <p className="text-sm text-primary/60">{s.desc}</p>
+          <h2 className="mb-14 text-center font-display text-3xl sm:text-4xl">{t.steps_title}</h2>
+          <div className="grid gap-10 md:grid-cols-3 md:gap-8">
+            {t.steps.map((s) => (
+              <div key={s.t} className="text-center">
+                <span className="mb-5 block font-display text-5xl font-bold text-accent/20">{s.n}</span>
+                <h3 className="mb-2 font-display text-xl">{s.t}</h3>
+                <p className="text-sm leading-relaxed text-primary/50">{s.d}</p>
               </div>
             ))}
           </div>
@@ -522,32 +487,30 @@ export default function LandingPage() {
 
       {/* Pricing */}
       <section className="mx-auto max-w-2xl px-6 py-20 text-center">
-        <h2 className="mb-4 font-display text-4xl">{t.priceTitle}</h2>
-        <p className="mb-8 text-primary/60">{t.priceSub}</p>
-        <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-          <button onClick={() => setMode("register")} className="rounded-full bg-accent px-8 py-3.5 text-sm font-medium text-background transition hover:opacity-90">
-            {t.priceCta}
+        <p className="mb-3 font-display text-sm uppercase tracking-[0.25em] text-accent">Pricing</p>
+        <h2 className="mb-4 font-display text-4xl sm:text-5xl">{t.pricing_title}</h2>
+        <p className="mb-10 text-primary/50">{t.pricing_sub}</p>
+        <div className="mb-8 inline-block rounded-3xl border border-accent/25 bg-accent/5 px-10 py-8">
+          <p className="font-display text-6xl font-bold">10,000</p>
+          <p className="mt-1 text-lg font-medium text-accent">ETB</p>
+          <p className="mt-3 text-sm text-primary/40">One-time · Lifetime access · All features</p>
+        </div>
+        <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+          <button onClick={() => setMode("register")}
+            className="w-full max-w-xs rounded-full bg-accent px-8 py-3.5 text-sm font-semibold text-background shadow-soft transition hover:opacity-90 sm:w-auto">
+            {t.pricing_cta}
           </button>
-          <a href="/login" className="rounded-full border border-accent/40 px-8 py-3.5 text-sm font-medium text-primary transition hover:border-accent">
-            {t.haveAccount} {t.signin} →
+          <a href="/login" className="text-sm text-primary/40 hover:text-primary transition">
+            {t.hero_signin} <span className="text-accent">{t.hero_signin_link}</span>
           </a>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-accent/20 py-8 text-center text-xs text-primary/40">
-        <div className="mb-3 flex justify-center">
-          <div className="flex items-center gap-1 rounded-full border border-accent/20 p-0.5">
-            {(["en", "am", "om"] as Lang[]).map(l => (
-              <button key={l} onClick={() => setLang(l)}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition
-                  ${lang === l ? "bg-accent text-background" : "text-primary/50 hover:text-primary"}`}>
-                {LANG_NAMES[l]}
-              </button>
-            ))}
-          </div>
-        </div>
-        <p>{t.footerBy} <a href="https://jiruutech.com" className="text-accent hover:underline">JiruuTech</a></p>
+      <footer className="border-t border-accent/12 py-8 text-center">
+        <p className="text-xs text-primary/30">
+          {t.footer} <a href="https://jiruutech.com" className="text-accent hover:underline">JiruuTech</a>
+        </p>
       </footer>
 
     </div>
