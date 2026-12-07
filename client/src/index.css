@@ -128,6 +128,75 @@
 /* Keeps hero text readable on bright photos */
 .hero-text { text-shadow: 0 1px 2px oklch(14% 0.02 52 / 0.5), 0 4px 26px oklch(14% 0.02 52 / 0.4); }
 
+/* =====================================================================
+   Color themes — applied via data-theme="..." on <html>
+   Only override the variables that differ from Champagne (default).
+   ===================================================================== */
+
+[data-theme="champagne"] { /* default — no overrides needed */ }
+
+[data-theme="rose"] {
+  --accent: oklch(60% 0.14 10);
+  --ring: oklch(60% 0.14 10);
+  --rose: oklch(68% 0.14 10);
+  --tan: oklch(78% 0.09 10);
+  --gradient-gold: linear-gradient(120deg, oklch(62% 0.14 10), oklch(76% 0.1 15), oklch(62% 0.14 10));
+}
+.dark[data-theme="rose"] {
+  --accent: oklch(72% 0.13 10);
+  --ring: oklch(72% 0.13 10);
+}
+
+[data-theme="emerald"] {
+  --accent: oklch(55% 0.13 155);
+  --ring: oklch(55% 0.13 155);
+  --rose: oklch(60% 0.1 155);
+  --tan: oklch(72% 0.1 155);
+  --gradient-gold: linear-gradient(120deg, oklch(52% 0.13 155), oklch(68% 0.1 155), oklch(52% 0.13 155));
+}
+.dark[data-theme="emerald"] {
+  --accent: oklch(68% 0.13 155);
+  --ring: oklch(68% 0.13 155);
+}
+
+[data-theme="sapphire"] {
+  --accent: oklch(52% 0.14 240);
+  --ring: oklch(52% 0.14 240);
+  --rose: oklch(58% 0.1 240);
+  --tan: oklch(70% 0.09 240);
+  --gradient-gold: linear-gradient(120deg, oklch(50% 0.14 240), oklch(66% 0.1 240), oklch(50% 0.14 240));
+}
+.dark[data-theme="sapphire"] {
+  --accent: oklch(66% 0.13 240);
+  --ring: oklch(66% 0.13 240);
+}
+
+[data-theme="noir"] {
+  --background: oklch(99% 0 0);
+  --accent: oklch(28% 0.01 52);
+  --ring: oklch(28% 0.01 52);
+  --rose: oklch(50% 0.01 52);
+  --tan: oklch(55% 0.01 52);
+  --border: oklch(85% 0 0);
+  --gradient-gold: linear-gradient(120deg, oklch(28% 0.01 52), oklch(50% 0.01 52), oklch(28% 0.01 52));
+}
+.dark[data-theme="noir"] {
+  --accent: oklch(80% 0.01 52);
+  --ring: oklch(80% 0.01 52);
+}
+
+[data-theme="terracotta"] {
+  --accent: oklch(58% 0.13 40);
+  --ring: oklch(58% 0.13 40);
+  --rose: oklch(64% 0.1 40);
+  --tan: oklch(74% 0.09 40);
+  --gradient-gold: linear-gradient(120deg, oklch(56% 0.13 40), oklch(72% 0.1 44), oklch(56% 0.13 40));
+}
+.dark[data-theme="terracotta"] {
+  --accent: oklch(70% 0.12 40);
+  --ring: oklch(70% 0.12 40);
+}
+
 /* ===== Signature motifs ===== */
 
 /* Arch-topped image (cathedral window) */

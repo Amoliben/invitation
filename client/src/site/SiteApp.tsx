@@ -17,6 +17,10 @@ function Site() {
 
   useEffect(() => {
     document.title = `${tl(c.couple.groom)} & ${tl(c.couple.bride)}`;
+    // Apply colour theme
+    const theme = c.theme ?? "champagne";
+    document.documentElement.setAttribute("data-theme", theme);
+    return () => { document.documentElement.removeAttribute("data-theme"); };
   }, [c, tl]);
 
   useEffect(() => {

@@ -38,8 +38,12 @@ export const SECTION_KEYS = [
 ] as const;
 export type SectionKey = (typeof SECTION_KEYS)[number];
 
+export type ThemeKey = "champagne" | "rose" | "emerald" | "sapphire" | "noir" | "terracotta";
+
 export interface SiteContent {
   couple: { groom: L; bride: L };
+  /** Site color theme — see client/src/index.css [data-theme] blocks. */
+  theme: ThemeKey;
   event: {
     /** ISO date-time with offset, e.g. 2026-11-21T15:00:00+03:00 */
     date: string;

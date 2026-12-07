@@ -18,6 +18,7 @@ const CBE = l("Commercial Bank of Ethiopia (CBE)", "የኢትዮጵያ ንግድ
  * in rather than inventing details.
  */
 export const defaultContent: SiteContent = {
+  theme: "champagne",
   couple: { groom: l("Natnael", "ናትናኤል", "Natnael"), bride: l("Bethel", "ቤቴል", "Bethel") },
   event: {
     date: "2026-11-21T15:00:00+03:00",

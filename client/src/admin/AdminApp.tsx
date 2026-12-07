@@ -1,22 +1,24 @@
-import { Camera, ChevronRight, ExternalLink, Images, LayoutDashboard, LogOut, Moon, PenLine, Sun, UserCog, Users, Menu, X } from "lucide-react";
+import { Camera, ChevronRight, ExternalLink, Images, LayoutDashboard, LogOut, Moon, Palette, PenLine, Sun, UserCog, Users, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Navigate, Route, Routes } from "react-router-dom";
 import { cx } from "../lib/hooks";
 import { usePrefs } from "../lib/prefs";
 import { AuthProvider, useAuth } from "./auth";
 import { tokenStore } from "../lib/api";
-import { Account } from "./pages/Account";
 import { ContentEditor } from "./pages/ContentEditor";
 import { Dashboard } from "./pages/Dashboard";
 import { GuestUploads } from "./pages/GuestUploads";
 import { MediaLibrary } from "./pages/MediaLibrary";
 import { Rsvps } from "./pages/Rsvps";
+import { Theme } from "./pages/Theme";
 import { ToastProvider } from "./ui";
+import { Account } from "./pages/Account";
 import { PaymentGate } from "./PaymentGate";
 
 const NAV_ITEMS = [
   { path: "", label: "Dashboard", icon: LayoutDashboard, end: true },
   { path: "/content", label: "Site content", icon: PenLine },
+  { path: "/theme", label: "Theme", icon: Palette },
   { path: "/media", label: "Media library", icon: Images },
   { path: "/rsvps", label: "RSVPs & wishes", icon: Users },
   { path: "/guest-uploads", label: "Guest uploads", icon: Camera },
@@ -168,6 +170,7 @@ function Shell() {
           <Routes>
             <Route index element={<Dashboard />} />
             <Route path="content" element={<ContentEditor />} />
+            <Route path="theme" element={<Theme />} />
             <Route path="media" element={<MediaLibrary />} />
             <Route path="rsvps" element={<Rsvps />} />
             <Route path="guest-uploads" element={<GuestUploads />} />
@@ -176,12 +179,12 @@ function Shell() {
           </Routes>
         </main>
 
-        {/* Mobile bottom tab bar */}
+        {/* Mobile bottom tab bar — show 6 most used items */}
         <nav
           className="lg:hidden grid grid-cols-6 border-t border-border bg-background/98 pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_8px_rgba(0,0,0,0.06)] backdrop-blur"
           aria-label="Admin navigation"
         >
-          {NAV_ITEMS.map(item => (
+          {NAV_ITEMS.filter(i => i.path !== "/theme").map(item => (
             <NavLink
               key={item.path}
               to={`${base}${item.path}`}
