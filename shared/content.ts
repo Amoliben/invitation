@@ -38,7 +38,8 @@ export const SECTION_KEYS = [
 ] as const;
 export type SectionKey = (typeof SECTION_KEYS)[number];
 
-export type ThemeKey = "champagne" | "rose" | "emerald" | "sapphire" | "noir" | "terracotta";
+export type ThemeKey = "champagne" | "rose" | "emerald" | "sapphire" | "noir" | "terracotta"
+  | "lavender" | "blush" | "midnight" | "gold" | "sage" | "crimson";
 
 export interface SiteContent {
   couple: { groom: L; bride: L };

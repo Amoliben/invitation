@@ -5,54 +5,18 @@ import { useAuth } from "../auth";
 import { Card, errorText, PageHeader, useToast } from "../ui";
 
 const THEMES: { key: ThemeKey; label: string; desc: string; accent: string; bg: string; preview: string[] }[] = [
-  {
-    key: "champagne",
-    label: "Champagne Gold",
-    desc: "Warm ivory & gold — the classic elegant choice.",
-    accent: "#b8975a",
-    bg: "#faf7f2",
-    preview: ["#faf7f2", "#b8975a", "#c97f7f", "#2e2820"],
-  },
-  {
-    key: "rose",
-    label: "Rose Gold",
-    desc: "Soft blush pinks for a romantic, modern feel.",
-    accent: "#c05a5a",
-    bg: "#fdf8f7",
-    preview: ["#fdf8f7", "#c05a5a", "#d4848a", "#2e2020"],
-  },
-  {
-    key: "emerald",
-    label: "Emerald",
-    desc: "Rich green tones — nature-inspired and fresh.",
-    accent: "#3a7d60",
-    bg: "#f5faf7",
-    preview: ["#f5faf7", "#3a7d60", "#5a9e7a", "#1a2e22"],
-  },
-  {
-    key: "sapphire",
-    label: "Sapphire Blue",
-    desc: "Deep blue elegance — timeless and sophisticated.",
-    accent: "#3a5a9e",
-    bg: "#f5f7fa",
-    preview: ["#f5f7fa", "#3a5a9e", "#5a78be", "#1a1e2e"],
-  },
-  {
-    key: "noir",
-    label: "Classic Noir",
-    desc: "Black & white — the most timeless combination.",
-    accent: "#2a2a2a",
-    bg: "#ffffff",
-    preview: ["#ffffff", "#2a2a2a", "#666666", "#111111"],
-  },
-  {
-    key: "terracotta",
-    label: "Terracotta",
-    desc: "Warm earthy tones — boho and grounded.",
-    accent: "#b86040",
-    bg: "#faf8f5",
-    preview: ["#faf8f5", "#b86040", "#d4845a", "#2e1e10"],
-  },
+  { key: "champagne", label: "Champagne Gold", desc: "Warm ivory & gold — the classic elegant choice.", accent: "#b8975a", bg: "#faf7f2", preview: ["#faf7f2", "#b8975a", "#c97f7f", "#2e2820"] },
+  { key: "rose",      label: "Rose Gold",      desc: "Soft blush pinks for a romantic, modern feel.",  accent: "#c05a5a", bg: "#fdf8f7", preview: ["#fdf8f7", "#c05a5a", "#d4848a", "#2e2020"] },
+  { key: "blush",     label: "Soft Blush",     desc: "Delicate light pinks — airy and feminine.",       accent: "#e88888", bg: "#fff5f5", preview: ["#fff5f5", "#e88888", "#f5a0a0", "#1e1010"] },
+  { key: "lavender",  label: "Lavender",       desc: "Soft purple tones — dreamy and romantic.",        accent: "#8a60b8", bg: "#f8f5ff", preview: ["#f8f5ff", "#8a60b8", "#a880d8", "#1a1028"] },
+  { key: "emerald",   label: "Emerald",        desc: "Rich green tones — nature-inspired and fresh.",   accent: "#3a7d60", bg: "#f5faf7", preview: ["#f5faf7", "#3a7d60", "#5a9e7a", "#1a2e22"] },
+  { key: "sage",      label: "Sage Green",     desc: "Muted sage — earthy, calm and timeless.",         accent: "#6a9460", bg: "#f5faf4", preview: ["#f5faf4", "#6a9460", "#8ab07a", "#1a2818"] },
+  { key: "sapphire",  label: "Sapphire Blue",  desc: "Deep blue elegance — timeless and sophisticated.",accent: "#3a5a9e", bg: "#f5f7fa", preview: ["#f5f7fa", "#3a5a9e", "#5a78be", "#1a1e2e"] },
+  { key: "midnight",  label: "Midnight",       desc: "Deep navy with silver — dramatic and bold.",       accent: "#6898b8", bg: "#f5f8fa", preview: ["#f5f8fa", "#6898b8", "#88aace", "#0e1420"] },
+  { key: "gold",      label: "Deep Gold",      desc: "Rich warm gold — luxurious and celebratory.",     accent: "#c8902a", bg: "#fdfaf5", preview: ["#fdfaf5", "#c8902a", "#e0aa40", "#2a1e08"] },
+  { key: "terracotta",label: "Terracotta",     desc: "Warm earthy tones — boho and grounded.",          accent: "#b86040", bg: "#faf8f5", preview: ["#faf8f5", "#b86040", "#d4845a", "#2e1e10"] },
+  { key: "crimson",   label: "Crimson",        desc: "Bold red — passionate and unforgettable.",         accent: "#a83030", bg: "#fff8f8", preview: ["#fff8f8", "#a83030", "#c84848", "#1e0808"] },
+  { key: "noir",      label: "Classic Noir",   desc: "Black & white — the most timeless combination.",  accent: "#2a2a2a", bg: "#ffffff", preview: ["#ffffff", "#2a2a2a", "#666666", "#111111"] },
 ];
 
 export function Theme() {
