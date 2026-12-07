@@ -136,6 +136,45 @@ function inputClass(err?: string) {
   );
 }
 
+function PasswordInput({ value, onChange, placeholder, error, id }: {
+  value: string; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  placeholder?: string; error?: string; id?: string;
+}) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="relative">
+      <input
+        id={id}
+        type={show ? "text" : "password"}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        className={cls(inputClass(error), "pr-11")}
+      />
+      <button
+        type="button"
+        onClick={() => setShow(s => !s)}
+        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-primary/35 transition hover:text-primary/70"
+        tabIndex={-1}
+        aria-label={show ? "Hide password" : "Show password"}
+      >
+        {show ? (
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+            <line x1="1" y1="1" x2="23" y2="23"/>
+          </svg>
+        ) : (
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        )}
+      </button>
+      {error && <p className="mt-1 text-xs text-red-400">{error}</p>}
+    </div>
+  );
+}
+
 function StepDot({ n, cur }: { n: Step; cur: Step }) {
   const done = n < cur, active = n === cur;
   return (
@@ -359,8 +398,6 @@ export default function LandingPage() {
                 {[
                   { k: "email" as const, t: "email", l: lang === "am" ? "ኢሜይል" : "Email address", ph: "you@example.com" },
                   { k: "phone" as const, t: "tel", l: lang === "am" ? "ስልክ ቁጥር" : "Phone number", ph: "+251 9XX XXX XXX" },
-                  { k: "password" as const, t: "password", l: lang === "am" ? "የሚስጥር ቁጥር" : "Password", ph: lang === "am" ? "ቢያንስ 8 ፊደሎች" : "At least 8 characters" },
-                  { k: "confirmPassword" as const, t: "password", l: lang === "am" ? "የሚስጥር ቁጥር አረጋግጥ" : "Confirm password", ph: lang === "am" ? "ደግሙ" : "Repeat" },
                 ].map(({ k, t: type, l, ph }) => (
                   <div key={k}>
                     <label className="mb-1.5 block text-xs font-medium uppercase tracking-widest text-primary/40">{l}</label>
@@ -368,6 +405,18 @@ export default function LandingPage() {
                     {errs[k] && <p className="mt-1 text-xs text-red-400">{errs[k]}</p>}
                   </div>
                 ))}
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-widest text-primary/40">
+                    {lang === "am" ? "የሚስጥር ቁጥር" : "Password"}
+                  </label>
+                  <PasswordInput value={form.password} onChange={set("password")} placeholder={lang === "am" ? "ቢያንስ 8 ፊደሎች" : "At least 8 characters"} error={errs.password} />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-widest text-primary/40">
+                    {lang === "am" ? "የሚስጥር ቁጥር አረጋግጥ" : "Confirm password"}
+                  </label>
+                  <PasswordInput value={form.confirmPassword} onChange={set("confirmPassword")} placeholder={lang === "am" ? "ደግሙ" : "Repeat"} error={errs.confirmPassword} />
+                </div>
               </div>
               {errs.submit && <p className="text-sm text-red-400">{errs.submit}</p>}
               <div className="flex gap-3">
@@ -550,12 +599,7 @@ export default function LandingPage() {
         </p>
       </footer>
 
-      {/* Footer */}
-      <footer className="border-t border-accent/12 py-8 text-center">
-        <p className="text-xs text-primary/30">
-          {t.footer} <a href="https://jiruutech.com" className="text-accent hover:underline">JiruuTech</a>
-        </p>
-      </footer>
+
 
     </div>
   );
