@@ -70,6 +70,11 @@ export function Footer() {
         <div className="mt-6 text-xs tracking-wider text-cream/45">
           © {new Date().getFullYear()} {tl(c.couple.groom)} &amp; {tl(c.couple.bride)}. {t("Made with love.")}
         </div>
+        <div className="mt-3 text-xs tracking-wider text-cream/35">
+          <a href="https://jiruutech.com" target="_blank" rel="noreferrer noopener" className="transition-colors hover:text-tan">
+            Powered by JiruuTech
+          </a>
+        </div>
       </div>
     </footer>
   );

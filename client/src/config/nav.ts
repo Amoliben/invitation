@@ -21,22 +21,16 @@ export const ids = {
   closing: "closing",
 } as const;
 
-/** Header links, in page order. On large screens they sit inline; leftovers go into "More". */
+/** Header links — only the essential sections guests need to find. */
 const items: { id: string; label: string; section?: SectionKey }[] = [
-  { id: ids.home, label: "Home" },
-  { id: ids.invitation, label: "Invitation", section: "invitation" },
-  { id: ids.details, label: "Details", section: "details" },
-  { id: ids.schedule, label: "Schedule", section: "schedule" },
-  { id: ids.story, label: "Our Story", section: "story" },
-  { id: ids.about, label: "About Us", section: "about" },
-  { id: ids.gallery, label: "Gallery", section: "gallery" },
-  { id: ids.location, label: "Location", section: "locations" },
-  { id: ids.dressCode, label: "Dress Code", section: "dressCode" },
-  { id: ids.rsvp, label: "RSVP", section: "rsvp" },
-  { id: ids.faq, label: "FAQ", section: "faq" },
-  { id: ids.gifts, label: "Gifts", section: "gifts" },
-  { id: ids.wishes, label: "Wishes", section: "wishes" },
-  { id: ids.guestGallery, label: "Guest Gallery", section: "guestGallery" },
+  { id: ids.home,      label: "Home" },
+  { id: ids.details,   label: "Details",   section: "details" },
+  { id: ids.schedule,  label: "Schedule",  section: "schedule" },
+  { id: ids.story,     label: "Our Story", section: "story" },
+  { id: ids.gallery,   label: "Gallery",   section: "gallery" },
+  { id: ids.location,  label: "Location",  section: "locations" },
+  { id: ids.rsvp,      label: "RSVP",      section: "rsvp" },
+  { id: ids.gifts,     label: "Gifts",     section: "gifts" },
 ];
 
 /** Menu items for sections that are switched on and actually have content. */

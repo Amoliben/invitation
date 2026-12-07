@@ -41,6 +41,8 @@ export type SectionKey = (typeof SECTION_KEYS)[number];
 export type ThemeKey = "champagne" | "rose" | "emerald" | "sapphire" | "noir" | "terracotta"
   | "lavender" | "blush" | "midnight" | "gold" | "sage" | "crimson";
 
+export type DarkModeOption = "auto" | "light" | "dark";
+
 export interface SiteContent {
   couple: { groom: L; bride: L };
   /** Site color theme — see client/src/index.css [data-theme] blocks. */
